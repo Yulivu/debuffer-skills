@@ -1,6 +1,6 @@
 ---
 name: autodl-hpc
-description: Prepare, validate, and gate AutoDL/HPC research experiments through the direct SSH command shown by AutoDL, with network acceleration, preflight and smoke gates, FileZilla/SFTP result transfer, verified remote shutdown, and formal-run approval boundaries. Defaults to command preparation over autonomous SSH execution. Use when Codex needs AutoDL, direct SSH access, /root/autodl-tmp, remote GPU/HPC smoke tests, preflight_autodl.py, run_autodl_smoke.sh, network_turbo, formal suite gating, or safe download/audit workflows.
+description: Prepare, validate, and gate research experiments on AutoDL or other SSH GPU/HPC machines. Covers user-supplied SSH access, shared-account resource limits, project-local paths, smoke and formal-run gates, safe process control, and result transfer. Defaults to command preparation over autonomous SSH execution. Use for AutoDL, university HPC, advisor-provided GPU servers, remote smoke tests, formal suite gating, safe downloads, and project HPC contracts.
 ---
 
 # AutoDL HPC
@@ -20,8 +20,17 @@ Use this skill for AutoDL or similar SSH GPU/HPC machines where the exact provid
 
 Read `references/autodl-hpc.md` before issuing commands, writing a runbook, or changing a repo's AutoDL/HPC workflow. For any nontrivial remote environment setup or rebuild, also read `../shared-references/compute-env-contract.md` and use an env spec + hash ledger + smoke witness before declaring the machine ready.
 
+For a non-AutoDL, shared, non-Slurm, or advisor-provided machine, first read
+`references/shared-hpc-project-contract.md` and instantiate
+`assets/HPC_PROJECT_CONTRACT.template.md` in the project. A user- or
+organization-supplied machine policy overrides provider defaults in this skill;
+if two safety rules conflict, apply the stricter rule.
+
 ## Direct SSH Contract
 
+- AutoDL console commands apply only to AutoDL-managed instances. For another
+  machine, use only the alias, key path, host, port, and user supplied by the
+  owner; never infer them.
 - Always start from the exact SSH command shown in the AutoDL console, for example:
   `ssh -p <PORT> root@connect.<REGION>.seetacloud.com`.
 - All connection and repository examples in this skill are templates. Replace
@@ -38,6 +47,15 @@ Read `references/autodl-hpc.md` before issuing commands, writing a runbook, or c
   verification. Do not silently fall back to an old server alias.
 - The backslash sometimes shown before `@` is escaping from a display layer; the
   shell command is `root@host`.
+- Distinguish the two key types: AutoDL login credentials/key enter the machine;
+  the machine-generated GitHub Deploy Key lets that machine access a private
+  repository. Neither should be regenerated merely because an SSH session ended.
+- After a normal stop/shutdown and later restart of the same persistent instance,
+  reuse the existing machine key and `/root/.ssh/config`. The provider endpoint
+  may change, so copy the current host/port from the console, but do not create a
+  new GitHub key just because the endpoint changed.
+- Generate a new key only when the instance was destroyed/recreated, the old key
+  files are absent, the key was revoked, or the user explicitly requests rotation.
 - When private GitHub access is needed, route to the reference's six-step
   machine-key workflow: generate the key on AutoDL, show only `.pub`, wait for
   the user to add the repository Deploy Key, configure `IdentityFile`, verify
@@ -49,10 +67,13 @@ Read `references/autodl-hpc.md` before issuing commands, writing a runbook, or c
   explicitly approved remote execution, output the exact AutoDL command block and
   wait for pasted results. When approved, use the provider-issued direct SSH
   command rather than a generated connection abstraction.
+- Read-only inspection may proceed without a second approval only when the
+  active machine contract explicitly allows it. Environment setup, writes,
+  downloads, smoke runs, and formal execution still require scoped approval.
 - Keep local work lightweight: repo edits, tests, lint, config validation,
   manifest updates, and result audit. Heavy training belongs on AutoDL/HPC.
 - Do not implement fully autonomous SSH workflows. SSH remains a manual or
-  explicitly approved boundary, including shutdown.
+  explicitly approved boundary. Shutdown is always a separate action.
 - Keep runbooks concise. Merge repeated operational notes into
   `docs/runbooks/AUTODL_HPC_RUNBOOK.md` instead of generating new long Markdown
   files for every attempt.
@@ -64,6 +85,7 @@ Read `references/autodl-hpc.md` before issuing commands, writing a runbook, or c
 
 1. Classify the current phase: bootstrap, data staging, setup, preflight, smoke, pilot gate, formal approval, formal execution, result download, or local audit.
 2. Confirm the repo has the expected contracts before remote execution:
+   - `docs/runbooks/HPC_PROJECT_CONTRACT.md` or an equivalent machine contract
    - `scripts/autodl_setup.sh`
    - `scripts/hpc/preflight_autodl.py`
    - `scripts/hpc/run_autodl_smoke.sh`
@@ -86,8 +108,19 @@ Read `references/autodl-hpc.md` before issuing commands, writing a runbook, or c
 ## Key Rules
 
 - Do not hand-edit server code for formal experiments. Change locally, commit, push, then pull fast-forward on AutoDL.
+- Do not use AutoDL paths, package environments, network accelerators, or
+  shutdown commands on another machine. Use the active project contract.
+- Do not reboot or power off a shared HPC machine unless its owner explicitly
+  requests that exact action.
+- Do not use `pkill`, `killall`, broad process-name matching, or terminate a PID
+  whose project, command, and ownership have not been verified.
+- Do not exceed the machine's account-wide GPU, CPU, RAM, storage, or concurrency
+  budget. Record the selected GPU UUIDs and resource envelope before launch.
 - Do not start a long formal run directly from the SSH foreground shell.
 - Do not auto-shutdown on failure. The shutdown command belongs after `FORMAL_SUCCESS` or an equivalent all-success sentinel.
+- Do not treat a normal stop/restart of the same instance as key loss.
+- Do not replace an existing working GitHub Deploy Key without first checking
+  `/root/.ssh/` and the effective SSH configuration.
 - Do not call shutdown successful because the remote command returned; success
   requires a subsequent SSH connection attempt to fail.
 - Do not automate shutdown verification with a plaintext password or

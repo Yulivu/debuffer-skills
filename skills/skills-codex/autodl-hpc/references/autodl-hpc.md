@@ -1,6 +1,12 @@
 # AutoDL/HPC Research Runbook
 
-Use this reference for AutoDL or similar SSH GPU/HPC execution. It is distilled from a real JMLR P5 engineering runbook and generalized with placeholders.
+Use this reference for AutoDL-managed SSH instances. It is distilled from a real
+JMLR P5 engineering runbook and generalized with placeholders.
+
+For an advisor-provided, university, shared, non-Slurm, or otherwise non-AutoDL
+machine, read `shared-hpc-project-contract.md` first. Do not apply AutoDL paths,
+`/etc/network_turbo`, provider-console assumptions, or shutdown commands to
+another machine. The project contract overrides this reference.
 
 ## Status Model
 
@@ -10,7 +16,8 @@ Use this reference for AutoDL or similar SSH GPU/HPC execution. It is distilled 
 
 ## Project Values To Collect
 
-Record these values in `docs/runbooks/AUTODL_HPC_RUNBOOK.md` or the project runbook:
+Record these values in `docs/runbooks/AUTODL_HPC_RUNBOOK.md` for an AutoDL
+instance, or in `docs/runbooks/HPC_PROJECT_CONTRACT.md` for another HPC machine:
 
 ```text
 PROJECT: <project_slug>
@@ -48,8 +55,42 @@ scp -P "$AUTODL_PORT" <local_path> "$AUTODL_USER@$AUTODL_HOST:<remote_path>"
 sftp -P "$AUTODL_PORT" "$AUTODL_USER@$AUTODL_HOST"
 ```
 
-Do not invent a region, port, hostname, alias, or alternate SSH route. If the
-instance is recreated, collect the new command from the console again.
+Do not invent a region, port, hostname, alias, or alternate SSH route.
+
+### Reconnect After Stop/Restart
+
+There are two separate credentials in this workflow:
+
+1. The AutoDL console connection command/password or machine-login key, used to
+   enter the AutoDL instance.
+2. The GitHub Deploy Key generated under `/root/.ssh/`, used by that instance
+   to access a private repository.
+
+For a normal stop/shutdown followed by restart of the **same persistent
+instance**, reuse the existing GitHub key and SSH config. The provider may issue
+a new host or port in the console, so copy the current connection command again,
+but do not regenerate the GitHub key solely because the endpoint changed.
+
+Reconnect sequence:
+
+```bash
+# Use the current host/port from the AutoDL console.
+ssh -p "$AUTODL_PORT" "$AUTODL_USER@$AUTODL_HOST"
+
+# After login, check the existing key and config before generating anything.
+ls -l /root/.ssh/id_ed25519_<project_slug> \
+      /root/.ssh/id_ed25519_<project_slug>.pub \
+      /root/.ssh/config
+ssh -G git@github.com | grep -E '^(user|identityfile|identitiesonly) '
+ssh -T git@github.com
+git ls-remote git@github.com:<owner>/<private_repo>.git \
+  HEAD refs/heads/<branch>
+```
+
+Generate a new GitHub key only if the instance was actually destroyed and
+recreated, the old key files are missing, the key was revoked/rotated, or the
+user explicitly requests rotation. If the instance identity is uncertain,
+check the instance record and `/root/.ssh/` before changing credentials.
 
 ## Expected Repo Contracts
 
@@ -406,6 +447,10 @@ sentinel; never put it before the aggregate/success lines. Resolve shutdown
 and poweroff binaries at runtime rather than assuming they live under `/sbin`.
 
 ## Remote Shutdown From Local SSH
+
+This section applies only to an AutoDL instance owned by the user. Never run it
+on a shared or advisor-provided HPC machine. Shutdown remains a separate explicit
+action even on AutoDL.
 
 Shutdown is an explicit user action, not an automatic cleanup side effect.
 Before issuing it, check that no required process is still running and that
