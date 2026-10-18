@@ -39,6 +39,11 @@ a path, GPU ID, credential, process owner, or capability.
 
 SSH read-only inspection is allowed: `<yes|no>`.
 
+Prefer recording only a user-managed SSH alias in this file. Keep the actual
+`IdentityFile`, private key, host, and port in the user's private SSH
+configuration when policy permits. Use `ssh -G <alias>` for offline resolution
+checks without connecting.
+
 ## Machine Facts
 
 - Host alias/name: `<HOST>`

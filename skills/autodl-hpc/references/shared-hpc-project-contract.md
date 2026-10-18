@@ -33,6 +33,12 @@ Instantiate every field from
 
 Do not write a contract with unresolved placeholders before remote work starts.
 
+Prefer a user-managed SSH alias over duplicating host, port, user, and key-path
+details in the repository. Record only the alias name in committed project docs.
+The private key and full SSH config stay outside the repository. If offline
+verification is needed, use `ssh -G <alias>` to inspect effective configuration
+without connecting or printing key contents.
+
 ## Authorization Tiers
 
 Use three tiers:
