@@ -92,6 +92,7 @@ def build_main(preamble: str, anonymous: bool) -> str:
 {section_inputs}
 {remaining}
 \\bibliographystyle{{ACM-Reference-Format}}
+\\nocite{{*}}
 \\bibliography{{references}}
 \\end{{document}}
 """
@@ -102,6 +103,8 @@ def build_main(preamble: str, anonymous: bool) -> str:
 {abstract_input}
 {section_inputs}
 {remaining}
+\\bibliographystyle{{plain}}
+\\nocite{{*}}
 \\bibliography{{references}}
 \\end{{document}}
 """
