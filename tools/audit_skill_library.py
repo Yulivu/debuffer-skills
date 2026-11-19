@@ -11,7 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 PATTERNS = {
-    "automatic review loop": re.compile(r"auto-review-loop|review until it passes", re.I),
+    "automatic review loop": re.compile(
+        r"auto-review-loop|review until it passes", re.I
+    ),
     "provider model id": re.compile(
         r"\b(?:gpt-\d|claude-|gemini-|minimax-|gpt-6|gpt-5)", re.I
     ),
@@ -48,7 +50,10 @@ def main() -> int:
         "## Largest Skills",
         "",
     ]
-    lines.extend(f"- `{name}`: {count} lines" for name, count in sorted(rows, key=lambda x: x[1], reverse=True)[:10])
+    lines.extend(
+        f"- `{name}`: {count} lines"
+        for name, count in sorted(rows, key=lambda x: x[1], reverse=True)[:10]
+    )
     lines.extend(["", "## Stale Signals", ""])
     for name, files in signals.items():
         lines.append(f"- {name}: {len(files)}")

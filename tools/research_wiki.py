@@ -326,7 +326,11 @@ def rebuild_query_pack(wiki_root: str, max_chars: int = 8000):
                 if line.startswith("# One-line thesis"):
                     idx = content.split("\n").index(line)
                     next_lines = content.split("\n")[idx+1:idx+3]
-                    thesis = " ".join(l for l in next_lines if l.strip() and not l.startswith("#"))
+                    thesis = " ".join(
+                        line
+                        for line in next_lines
+                        if line.strip() and not line.startswith("#")
+                    )
             if title:
                 suffix = f": {thesis[:150]}" if thesis.strip() else ""
                 paper_summaries.append(f"- [{node_id}] {title}{suffix}")
@@ -420,7 +424,7 @@ def get_stats(wiki_root: str):
     if edges_path.exists():
         edge_count = sum(1 for line in edges_path.read_text().strip().split("\n") if line.strip())
 
-    print(f"📚 Research Wiki Stats")
+    print("📚 Research Wiki Stats")
     print(f"Papers:      {papers}")
     print(f"Ideas:       {ideas} ({count_by_field('ideas', 'outcome', 'negative')} failed, "
           f"{count_by_field('ideas', 'outcome', 'positive')} succeeded)")

@@ -32,7 +32,9 @@ The script will:
 3. create the zip;
 4. extract to a temporary directory;
 5. compile with the detected LaTeX engine;
-6. report missing files, page count, and compile status.
+6. compare page count and extracted text with the paper root's existing PDF
+   when Poppler tools are available;
+7. report missing files, page count, and compile or comparison status.
 
 Do not flatten the source tree. The `content/`, `figure/`, and `table/`
 directories must remain intact.

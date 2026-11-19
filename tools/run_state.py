@@ -133,8 +133,17 @@ def start_run(root: str, run_id: str, phases: list[str]) -> dict:
             "run_id": run_id,
             "created": _now(),
             "updated": _now(),
-            "phases": [{"phase": ph, "status": "pending", "artifact": None,
-                        "verdict_id": None, "reviewer": None, "updated": _now()} for ph in phases],
+            "phases": [
+                {
+                    "phase": ph,
+                    "status": "pending",
+                    "artifact": None,
+                    "verdict_id": None,
+                    "reviewer": None,
+                    "updated": _now(),
+                }
+                for ph in phases
+            ],
         }
         _save(root, run_id, state)
         return state
@@ -144,15 +153,20 @@ def _find_phase(state: dict, phase: str) -> dict:
     for ph in state["phases"]:
         if ph["phase"] == phase:
             return ph
-    raise KeyError(f"phase {phase!r} not in run (have: {[p['phase'] for p in state['phases']]})")
+    raise KeyError(
+        f"phase {phase!r} not in run (have: {[p['phase'] for p in state['phases']]})"
+    )
 
 
-def set_status(root: str, run_id: str, phase: str, status: str, artifact: Optional[str] = None) -> dict:
+def set_status(
+    root: str, run_id: str, phase: str, status: str, artifact: Optional[str] = None
+) -> dict:
     """Executor-side status. running/done/failed/skipped — NOT accepted (use accept())."""
     if status not in EXECUTOR_STATUSES:
         raise ValueError(
             f"set_status may only write {sorted(EXECUTOR_STATUSES)}; "
-            f"'accepted' is reserved for accept() (needs a cross-model/deterministic verdict).")
+            f"'accepted' is reserved for accept() (needs a cross-model/deterministic verdict)."
+        )
     with _lock(root, run_id):
         state = _load(root, run_id)
         ph = _find_phase(state, phase)
@@ -164,7 +178,14 @@ def set_status(root: str, run_id: str, phase: str, status: str, artifact: Option
         return state
 
 
-def accept(root: str, run_id: str, phase: str, verdict_id: str, reviewer: str, force: bool = False) -> dict:
+def accept(
+    root: str,
+    run_id: str,
+    phase: str,
+    verdict_id: str,
+    reviewer: str,
+    force: bool = False,
+) -> dict:
     """Mark a phase `accepted` — REQUIRES a recorded verdict id + reviewer, and
     (unless force) that the phase already be `done`.
 
@@ -176,24 +197,29 @@ def accept(root: str, run_id: str, phase: str, verdict_id: str, reviewer: str, f
     path/sha of the verifier's report — not just a label.
     """
     if not verdict_id or not reviewer:
-        raise ValueError("accept requires a non-empty verdict_id AND reviewer — "
-                         "a phase cannot be accepted without recording who acquitted it.")
+        raise ValueError(
+            "accept requires a non-empty verdict_id AND reviewer — "
+            "a phase cannot be accepted without recording who acquitted it."
+        )
     with _lock(root, run_id):
         state = _load(root, run_id)
         ph = _find_phase(state, phase)
         if not force and ph["status"] not in ("done", "accepted"):
             raise ValueError(
                 f"phase {phase!r} is {ph['status']!r}, not 'done' — cannot accept a phase that "
-                f"has not completed execution. Set it 'done' first, or pass force=True.")
+                f"has not completed execution. Set it 'done' first, or pass force=True."
+            )
         # Self-acquittal tripwire: the cross-model invariant means the reviewer
         # family must differ from the executor (Claude). A reviewer recorded as a
         # Claude model is almost certainly self-acquittal — warn loudly.
         low = reviewer.lower()
         if low.startswith("claude") or "claude-opus" in low or "claude-sonnet" in low:
-            print(f"⚠️  accept: reviewer={reviewer!r} looks like the executor family (Claude). "
-                  f"A cross-model verdict must come from a DIFFERENT family (codex/gemini) or a "
-                  f"deterministic verifier. Recording anyway, but this is likely self-acquittal.",
-                  file=sys.stderr)
+            print(
+                f"⚠️  accept: reviewer={reviewer!r} looks like the executor family (Claude). "
+                f"A cross-model verdict must come from a DIFFERENT family (codex/gemini) or a "
+                f"deterministic verifier. Recording anyway, but this is likely self-acquittal.",
+                file=sys.stderr,
+            )
         ph["status"] = "accepted"
         ph["verdict_id"] = verdict_id
         ph["reviewer"] = reviewer
@@ -218,8 +244,14 @@ def resume_point(root: str, run_id: str) -> Optional[dict]:
 
 def _print_status(state: dict) -> None:
     print(f"run {state['run_id']}  (updated {state.get('updated', '?')})")
-    glyph = {"pending": "·", "running": "▶", "done": "✓(unaccepted)",
-             "failed": "✗", "accepted": "✅", "skipped": "⊘(skipped)"}
+    glyph = {
+        "pending": "·",
+        "running": "▶",
+        "done": "✓(unaccepted)",
+        "failed": "✗",
+        "accepted": "✅",
+        "skipped": "⊘(skipped)",
+    }
     for ph in state["phases"]:
         line = f"  {glyph.get(ph['status'], '?'):>14}  {ph['phase']}  [{ph['status']}]"
         if ph["status"] == "accepted":
@@ -227,32 +259,68 @@ def _print_status(state: dict) -> None:
         elif ph["artifact"]:
             line += f"  → {ph['artifact']}"
         print(line)
-    rp = next((p for p in state["phases"] if p["status"] not in TERMINAL_STATUSES), None)
-    print(f"  resume → {rp['phase'] if rp else 'COMPLETE (all phases accepted/skipped)'}")
+    rp = next(
+        (p for p in state["phases"] if p["status"] not in TERMINAL_STATUSES), None
+    )
+    print(
+        f"  resume → {rp['phase'] if rp else 'COMPLETE (all phases accepted/skipped)'}"
+    )
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="debuffer resumable run-state (done vs accepted).")
+    ap = argparse.ArgumentParser(
+        description="debuffer resumable run-state (done vs accepted)."
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("start"); s.add_argument("root"); s.add_argument("run_id"); s.add_argument("--phases", required=True, help="comma-separated phase names")
-    s = sub.add_parser("set"); s.add_argument("root"); s.add_argument("run_id"); s.add_argument("phase"); s.add_argument("status", choices=sorted(EXECUTOR_STATUSES)); s.add_argument("--artifact")
-    s = sub.add_parser("accept"); s.add_argument("root"); s.add_argument("run_id"); s.add_argument("phase"); s.add_argument("--verdict-id", required=True); s.add_argument("--reviewer", required=True); s.add_argument("--force", action="store_true")
-    s = sub.add_parser("resume"); s.add_argument("root"); s.add_argument("run_id")
-    s = sub.add_parser("status"); s.add_argument("root"); s.add_argument("run_id")
-    s = sub.add_parser("list"); s.add_argument("root")
+    s = sub.add_parser("start")
+    s.add_argument("root")
+    s.add_argument("run_id")
+    s.add_argument("--phases", required=True, help="comma-separated phase names")
+    s = sub.add_parser("set")
+    s.add_argument("root")
+    s.add_argument("run_id")
+    s.add_argument("phase")
+    s.add_argument("status", choices=sorted(EXECUTOR_STATUSES))
+    s.add_argument("--artifact")
+    s = sub.add_parser("accept")
+    s.add_argument("root")
+    s.add_argument("run_id")
+    s.add_argument("phase")
+    s.add_argument("--verdict-id", required=True)
+    s.add_argument("--reviewer", required=True)
+    s.add_argument("--force", action="store_true")
+    s = sub.add_parser("resume")
+    s.add_argument("root")
+    s.add_argument("run_id")
+    s = sub.add_parser("status")
+    s.add_argument("root")
+    s.add_argument("run_id")
+    s = sub.add_parser("list")
+    s.add_argument("root")
     a = ap.parse_args()
 
     try:
         if a.cmd == "start":
-            _print_status(start_run(a.root, a.run_id, [p.strip() for p in a.phases.split(",") if p.strip()]))
+            _print_status(
+                start_run(
+                    a.root,
+                    a.run_id,
+                    [p.strip() for p in a.phases.split(",") if p.strip()],
+                )
+            )
         elif a.cmd == "set":
             _print_status(set_status(a.root, a.run_id, a.phase, a.status, a.artifact))
         elif a.cmd == "accept":
-            _print_status(accept(a.root, a.run_id, a.phase, a.verdict_id, a.reviewer, force=a.force))
+            _print_status(
+                accept(
+                    a.root, a.run_id, a.phase, a.verdict_id, a.reviewer, force=a.force
+                )
+            )
         elif a.cmd == "resume":
             rp = resume_point(a.root, a.run_id)
             if rp is None:
-                print("COMPLETE"); return 0
+                print("COMPLETE")
+                return 0
             print(rp["phase"])  # machine-readable: the resume target phase name
             print(json.dumps(rp), file=sys.stderr)
         elif a.cmd == "status":
@@ -262,7 +330,8 @@ def main() -> int:
             for f in sorted(d.glob("*.json")) if d.exists() else []:
                 print(f.stem)
     except (FileNotFoundError, KeyError, ValueError) as e:
-        print(f"error: {e}", file=sys.stderr); return 1
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     return 0
 
 

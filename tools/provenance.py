@@ -83,13 +83,15 @@ def assert_cross_family(author_model: str, reviewer_model: str) -> None:
         raise ValueError(
             f"unrecognized model family for author={author_model!r} ({fa}) / "
             f"reviewer={reviewer_model!r} ({fr}) — cannot assert the cross-model "
-            f"invariant; use a recognized reviewer or a 'deterministic:<verifier>'.")
+            f"invariant; use a recognized reviewer or a 'deterministic:<verifier>'."
+        )
     if fa == fr:
         raise ValueError(
             f"author ({author_model}={fa}) and reviewer ({reviewer_model}={fr}) are "
             f"the SAME model family — self-acquittal is forbidden. The reviewer must "
             f"be a different family (e.g. executor=Claude → reviewer=codex/gemini) "
-            f"or a deterministic verifier.")
+            f"or a deterministic verifier."
+        )
 
 
 def content_hash(path: str) -> str:
@@ -101,19 +103,31 @@ def content_hash(path: str) -> str:
 
 def _sidecar(target: str) -> Path:
     p = Path(target)
-    return (p / ".provenance.json") if p.is_dir() else p.with_name(p.name + ".provenance.json")
+    return (
+        (p / ".provenance.json")
+        if p.is_dir()
+        else p.with_name(p.name + ".provenance.json")
+    )
 
 
-def stamp(target: str, author_model: str, reviewer_model: str, verdict_id: str,
-          created_by: str = "debuffer-auto", ts: Optional[str] = None) -> dict:
+def stamp(
+    target: str,
+    author_model: str,
+    reviewer_model: str,
+    verdict_id: str,
+    created_by: str = "debuffer-auto",
+    ts: Optional[str] = None,
+) -> dict:
     """Record provenance for an auto-authored artifact. REFUSES (raises) if author
     and reviewer are the same model family, or verdict_id is empty.
 
     The hash is of the artifact file (for a dir target, of its SKILL.md if present).
     """
     if not verdict_id:
-        raise ValueError("provenance requires a non-empty verdict_id (the reviewer's "
-                         "thread/trace id, or the verifier report path/sha).")
+        raise ValueError(
+            "provenance requires a non-empty verdict_id (the reviewer's "
+            "thread/trace id, or the verifier report path/sha)."
+        )
     assert_cross_family(author_model, reviewer_model)  # the structural gate
     p = Path(target)
     hash_target = (p / "SKILL.md") if p.is_dir() and (p / "SKILL.md").is_file() else p
@@ -124,10 +138,14 @@ def stamp(target: str, author_model: str, reviewer_model: str, verdict_id: str,
         "reviewer_model": reviewer_model,
         "reviewer_family": model_family(reviewer_model),
         "verdict_id": verdict_id,
-        "content_hash": content_hash(str(hash_target)) if hash_target.is_file() else None,
+        "content_hash": content_hash(str(hash_target))
+        if hash_target.is_file()
+        else None,
         "stamped_at": ts or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
-    _sidecar(target).write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    _sidecar(target).write_text(
+        json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     return record
 
 
@@ -144,32 +162,62 @@ def is_auto_authored(target: str) -> bool:
     return bool(rec and rec.get("created_by") == "debuffer-auto")
 
 
-__all__ = ["model_family", "assert_cross_family", "content_hash", "stamp", "read", "is_auto_authored"]
+__all__ = [
+    "model_family",
+    "assert_cross_family",
+    "content_hash",
+    "stamp",
+    "read",
+    "is_auto_authored",
+]
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="debuffer provenance-as-authorization.")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("stamp"); s.add_argument("target"); s.add_argument("--author", required=True)
-    s.add_argument("--reviewer", required=True); s.add_argument("--verdict-id", required=True)
-    s = sub.add_parser("read"); s.add_argument("target")
-    s = sub.add_parser("is-auto"); s.add_argument("target")
-    s = sub.add_parser("check"); s.add_argument("--author", required=True); s.add_argument("--reviewer", required=True)
+    s = sub.add_parser("stamp")
+    s.add_argument("target")
+    s.add_argument("--author", required=True)
+    s.add_argument("--reviewer", required=True)
+    s.add_argument("--verdict-id", required=True)
+    s = sub.add_parser("read")
+    s.add_argument("target")
+    s = sub.add_parser("is-auto")
+    s.add_argument("target")
+    s = sub.add_parser("check")
+    s.add_argument("--author", required=True)
+    s.add_argument("--reviewer", required=True)
     a = ap.parse_args()
     try:
         if a.cmd == "stamp":
-            print(json.dumps(stamp(a.target, a.author, a.reviewer, a.verdict_id), ensure_ascii=False, indent=2))
+            print(
+                json.dumps(
+                    stamp(a.target, a.author, a.reviewer, a.verdict_id),
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
         elif a.cmd == "read":
             rec = read(a.target)
-            print(json.dumps(rec, ensure_ascii=False, indent=2) if rec else "no provenance record")
+            print(
+                json.dumps(rec, ensure_ascii=False, indent=2)
+                if rec
+                else "no provenance record"
+            )
             return 0 if rec else 1
         elif a.cmd == "is-auto":
             ok = is_auto_authored(a.target)
-            print("debuffer-auto" if ok else "not debuffer-auto (canonical/user — off-limits to auto-curation)")
+            print(
+                "debuffer-auto"
+                if ok
+                else "not debuffer-auto (canonical/user — off-limits to auto-curation)"
+            )
             return 0 if ok else 1
         elif a.cmd == "check":
             assert_cross_family(a.author, a.reviewer)
-            print(f"OK: {model_family(a.author)} ≠ {model_family(a.reviewer)} (cross-family)")
+            print(
+                f"OK: {model_family(a.author)} ≠ {model_family(a.reviewer)} (cross-family)"
+            )
     except ValueError as e:
         print(f"REJECTED: {e}", file=sys.stderr)
         return 1

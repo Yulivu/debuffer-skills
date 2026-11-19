@@ -8,10 +8,14 @@ spreadsheet, or presentation tooling.
 
 Codex:
 
-1. Open `/plugins`.
-2. Add the marketplace repository `Yulivu/debuffer-skills`.
-3. Install `debuffer`.
-4. Start a new thread.
+1. Open a shell and run
+   `codex plugin marketplace add Yulivu/debuffer-skills --ref master`.
+2. Run `codex plugin add debuffer@debuffer`.
+3. Start a new Codex session.
+
+The `/plugins` UI is only the browser/installer surface. This is a GitHub
+hosted repo marketplace, not an OpenAI official marketplace listing. Adding it
+does not submit or publish anything to OpenAI.
 
 CC Switch:
 

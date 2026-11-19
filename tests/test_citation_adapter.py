@@ -13,9 +13,7 @@ def test_bibguard_adapter_uses_installed_engine(tmp_path: Path) -> None:
     bibguard = tmp_path / "BibGuard"
     bibguard.mkdir()
     (bibguard / "main.py").write_text(
-        "import sys\n"
-        "print('bibguard-called')\n"
-        "assert '--config' in sys.argv\n",
+        "import sys\nprint('bibguard-called')\nassert '--config' in sys.argv\n",
         encoding="utf-8",
     )
     config = tmp_path / "bibguard.yaml"

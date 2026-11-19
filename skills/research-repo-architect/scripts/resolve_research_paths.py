@@ -55,15 +55,9 @@ def resolve_roots(start: Path) -> dict[str, Path]:
     result: dict[str, Path] = {"root": research_root}
     for name, env_name in mapping.items():
         value = (
-            os.environ.get(env_name)
-            or local_roots.get(name)
-            or tracked_roots.get(name)
+            os.environ.get(env_name) or local_roots.get(name) or tracked_roots.get(name)
         )
-        result[name] = (
-            _expand(str(value), workspace)
-            if value
-            else research_root / name
-        )
+        result[name] = _expand(str(value), workspace) if value else research_root / name
     return result
 
 

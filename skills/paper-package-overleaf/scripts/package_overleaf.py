@@ -52,7 +52,10 @@ def collect_files(root: Path, main_name: str) -> set[Path]:
             candidates = (
                 [base]
                 if base.suffix
-                else [base.with_suffix(ext) for ext in (".pdf", ".png", ".jpg", ".jpeg", ".eps")]
+                else [
+                    base.with_suffix(ext)
+                    for ext in (".pdf", ".png", ".jpg", ".jpeg", ".eps")
+                ]
             )
             found = next((path for path in candidates if path.is_file()), None)
             if found is None:
@@ -73,11 +76,44 @@ def collect_files(root: Path, main_name: str) -> set[Path]:
     return files
 
 
-def compile_archive(zip_path: Path, main_name: str) -> bool:
+def pdf_pages(pdf: Path) -> int | None:
+    pdfinfo = shutil.which("pdfinfo")
+    if not pdfinfo:
+        return None
+    result = subprocess.run(
+        [pdfinfo, str(pdf)],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    match = re.search(r"^Pages:\s+(\d+)$", result.stdout, re.MULTILINE)
+    return int(match.group(1)) if match else None
+
+
+def pdf_text(pdf: Path) -> list[str] | None:
+    pdftotext = shutil.which("pdftotext")
+    if not pdftotext:
+        return None
+    result = subprocess.run(
+        [pdftotext, str(pdf), "-"],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode:
+        return None
+    return [line.rstrip() for line in result.stdout.splitlines() if line.strip()]
+
+
+def compile_archive(
+    zip_path: Path,
+    main_name: str,
+    reference_pdf: Path | None,
+) -> bool | None:
     latexmk = shutil.which("latexmk")
     if not latexmk:
         print("WARN: latexmk not found; clean compile skipped")
-        return True
+        return None
     with tempfile.TemporaryDirectory() as temporary_name:
         destination = Path(temporary_name) / "paper"
         destination.mkdir()
@@ -100,7 +136,28 @@ def compile_archive(zip_path: Path, main_name: str) -> bool:
             sys.stderr.write(result.stdout[-4000:])
             sys.stderr.write(result.stderr[-4000:])
             return False
-        return (destination / f"{main_name}.pdf").is_file()
+        rebuilt_pdf = destination / f"{main_name}.pdf"
+        if not rebuilt_pdf.is_file():
+            return False
+        if reference_pdf is None or not reference_pdf.is_file():
+            return True
+
+        rebuilt_pages = pdf_pages(rebuilt_pdf)
+        reference_pages = pdf_pages(reference_pdf)
+        rebuilt_text = pdf_text(rebuilt_pdf)
+        reference_text = pdf_text(reference_pdf)
+        if None in (rebuilt_pages, reference_pages, rebuilt_text, reference_text):
+            print("WARN: PDF comparison tools unavailable; clean compile only")
+            return None
+        if rebuilt_pages != reference_pages:
+            print(
+                f"ERROR: page count differs: {rebuilt_pages} != {reference_pages}"
+            )
+            return False
+        if rebuilt_text != reference_text:
+            print("ERROR: rebuilt PDF text differs from reference PDF")
+            return False
+        return True
 
 
 def main() -> int:
@@ -120,10 +177,14 @@ def main() -> int:
             archive.write(path, path.relative_to(root).as_posix())
     print(f"files={len(files)}")
     print(output)
-    if not args.no_verify and not compile_archive(output, args.main):
-        print("ERROR: clean compile failed")
-        return 1
     if not args.no_verify:
+        verified = compile_archive(output, args.main, root / f"{args.main}.pdf")
+        if verified is None:
+            print("ERROR: clean compile verification unavailable")
+            return 2
+        if not verified:
+            print("ERROR: clean compile failed")
+            return 1
         print("clean compile passed")
     return 0
 

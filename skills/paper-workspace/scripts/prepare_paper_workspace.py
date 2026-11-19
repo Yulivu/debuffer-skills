@@ -53,13 +53,20 @@ def find_main(root: Path) -> Path:
             candidates.append(path)
     if not candidates:
         raise ValueError("no file containing \\documentclass was found")
-    candidates.sort(key=lambda path: (path.name.lower() not in {"main.tex", "paper.tex"}, len(path.parts)))
+    candidates.sort(
+        key=lambda path: (
+            path.name.lower() not in {"main.tex", "paper.tex"},
+            len(path.parts),
+        )
+    )
     return candidates[0]
 
 
 def clean_preamble(text: str, title: str) -> str:
     preamble = text.split("\\begin{document}", 1)[0].rstrip() + "\n"
-    preamble = re.sub(r"\\title\s*\{.*?\}", r"\\title{" + title + "}", preamble, count=1, flags=re.S)
+    preamble = re.sub(
+        r"\\title\s*\{.*?\}", r"\\title{" + title + "}", preamble, count=1, flags=re.S
+    )
     return preamble
 
 
@@ -78,9 +85,7 @@ def build_main(preamble: str, anonymous: bool) -> str:
     section_inputs = "\n".join(
         f"\\input{{content/{name}}}" for name in SECTION_NAMES[1:4]
     )
-    remaining = "\n".join(
-        f"\\input{{content/{name}}}" for name in SECTION_NAMES[4:]
-    )
+    remaining = "\n".join(f"\\input{{content/{name}}}" for name in SECTION_NAMES[4:])
     author = "Anonymous Author(s)" if anonymous else "Author Name"
     if not re.search(r"\\author\s*\{", preamble):
         preamble += f"\\author{{{author}}}\n"
@@ -113,7 +118,9 @@ def build_main(preamble: str, anonymous: bool) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--template", required=True, help="Official template dir or zip.")
+    parser.add_argument(
+        "--template", required=True, help="Official template dir or zip."
+    )
     parser.add_argument("--out", required=True, help="Output paper directory.")
     parser.add_argument("--title", default="Paper Title")
     parser.add_argument("--venue", default="")

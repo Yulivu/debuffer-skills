@@ -24,6 +24,7 @@ Usage:
     python3 iteration_log.py note <root> <run_id> <phase> <new_findings> [--direction "..."]
     python3 iteration_log.py show <root> <run_id>
 """
+
 from __future__ import annotations
 
 import argparse
@@ -39,8 +40,10 @@ try:
 except ImportError:  # pragma: no cover - non-POSIX
     fcntl = None  # type: ignore
 
-PIVOT_STRUCTURAL_AT = 2   # consecutive zero-finding iterations → force a structural pivot
-ESCALATE_HUMAN_AT = 4     # still stalled → flag for human attention
+PIVOT_STRUCTURAL_AT = (
+    2  # consecutive zero-finding iterations → force a structural pivot
+)
+ESCALATE_HUMAN_AT = 4  # still stalled → flag for human attention
 STATE_DIR_NAME = ".debuffer_skills"
 LEGACY_STATE_DIR_NAME = ".aris"
 
@@ -110,8 +113,13 @@ def pivot_for(stale_count: int) -> str:
     return "none"
 
 
-def note(root: str, run_id: str, phase: str, new_findings: int,
-         direction: Optional[str] = None) -> dict:
+def note(
+    root: str,
+    run_id: str,
+    phase: str,
+    new_findings: int,
+    direction: Optional[str] = None,
+) -> dict:
     """Record one iteration; return {stale_count, pivot}. Append-only; never blocks work."""
     new_findings = int(new_findings)
     if new_findings < 0:
@@ -120,8 +128,13 @@ def note(root: str, run_id: str, phase: str, new_findings: int,
     with _lock(path):
         stale_count = 0 if new_findings > 0 else _last_stale(path) + 1
         pivot = pivot_for(stale_count)
-        rec = {"ts": _now(), "phase": phase, "new_findings": new_findings,
-               "stale_count": stale_count, "pivot": pivot}
+        rec = {
+            "ts": _now(),
+            "phase": phase,
+            "new_findings": new_findings,
+            "stale_count": stale_count,
+            "pivot": pivot,
+        }
         if direction is not None:
             rec["direction"] = direction
         with open(path, "a", encoding="utf-8") as f:
@@ -135,12 +148,19 @@ def show(root: str, run_id: str) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="overnight-loop stall detection → forced structural pivot")
+    ap = argparse.ArgumentParser(
+        description="overnight-loop stall detection → forced structural pivot"
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     n = sub.add_parser("note")
-    n.add_argument("root"); n.add_argument("run_id"); n.add_argument("phase")
-    n.add_argument("new_findings", type=int); n.add_argument("--direction", default=None)
-    s = sub.add_parser("show"); s.add_argument("root"); s.add_argument("run_id")
+    n.add_argument("root")
+    n.add_argument("run_id")
+    n.add_argument("phase")
+    n.add_argument("new_findings", type=int)
+    n.add_argument("--direction", default=None)
+    s = sub.add_parser("show")
+    s.add_argument("root")
+    s.add_argument("run_id")
     a = ap.parse_args()
     if a.cmd == "note":
         print(json.dumps(note(a.root, a.run_id, a.phase, a.new_findings, a.direction)))

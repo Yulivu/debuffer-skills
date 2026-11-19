@@ -70,7 +70,9 @@ def check_inventory() -> list[str]:
     errors = []
     actual = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
     if actual != EXPECTED:
-        errors.append(f"skill inventory mismatch: missing={sorted(EXPECTED-actual)} extra={sorted(actual-EXPECTED)}")
+        errors.append(
+            f"skill inventory mismatch: missing={sorted(EXPECTED - actual)} extra={sorted(actual - EXPECTED)}"
+        )
     for directory in sorted(SKILLS.iterdir()):
         if not directory.is_dir():
             continue

@@ -49,7 +49,9 @@ def test_scaffold_lite_and_standard_are_idempotent(tmp_path: Path) -> None:
         )
         assert second.returncode == 0
         assert "keep" in second.stdout
-    assert (root / "standard" / "experiments" / "suites" / "current_repro.yaml").is_file()
+    assert (
+        root / "standard" / "experiments" / "suites" / "current_repro.yaml"
+    ).is_file()
 
 
 def test_resolve_paths_uses_environment(tmp_path: Path) -> None:

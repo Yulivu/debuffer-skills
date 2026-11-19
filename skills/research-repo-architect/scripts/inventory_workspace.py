@@ -141,7 +141,9 @@ def main() -> int:
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "authorized_roots": [str(root) for root in roots],
-        "roots": [inspect_root(root, args.max_depth, args.hash_assets) for root in roots],
+        "roots": [
+            inspect_root(root, args.max_depth, args.hash_assets) for root in roots
+        ],
         "notice": (
             "Read-only inventory. Unknown assets are retained. "
             "No move or delete action was performed."

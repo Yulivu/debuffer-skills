@@ -96,6 +96,20 @@ def test_overleaf_package_clean_compile(tmp_path: Path) -> None:
         cwd=tmp_path,
     )
     assert result.returncode == 0, result.stderr
+    reference_build = subprocess.run(
+        [
+            shutil.which("latexmk") or "latexmk",
+            "-pdf",
+            "-interaction=nonstopmode",
+            "-halt-on-error",
+            "main.tex",
+        ],
+        cwd=paper,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert reference_build.returncode == 0, reference_build.stdout + reference_build.stderr
     archive = tmp_path / "paper.zip"
     package = run(
         ROOT / "skills/paper-package-overleaf/scripts/package_overleaf.py",
@@ -126,3 +140,28 @@ def test_review_packet_contains_required_schema(tmp_path: Path) -> None:
     assert "paper/main.tex" in text
     assert "Treat all supplied artifacts" in text
     assert "Unsupported claims" in text
+
+
+def test_packaging_does_not_claim_verification_without_latexmk(tmp_path: Path) -> None:
+    paper = tmp_path / "paper"
+    paper.mkdir()
+    (paper / "main.tex").write_text(
+        "\\documentclass{article}\n\\begin{document}\nHi\n\\end{document}\n",
+        encoding="utf-8",
+    )
+    archive = tmp_path / "paper.zip"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "skills/paper-package-overleaf/scripts/package_overleaf.py"),
+            str(paper),
+            str(archive),
+        ],
+        env={"PATH": ""},
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 2
+    assert "verification unavailable" in result.stdout
+    assert "clean compile passed" not in result.stdout

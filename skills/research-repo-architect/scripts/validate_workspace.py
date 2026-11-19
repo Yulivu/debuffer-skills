@@ -9,6 +9,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from resolve_research_paths import resolve_roots
+
 
 def validate_project(project: Path) -> list[str]:
     errors = []
@@ -40,7 +42,7 @@ def main() -> int:
     args = parser.parse_args()
     target = Path(args.path).expanduser().resolve()
     errors = []
-    projects_root = target / "projects"
+    projects_root = resolve_roots(target)["projects"]
     if projects_root.is_dir():
         for project in sorted(projects_root.iterdir()):
             if project.is_dir():
