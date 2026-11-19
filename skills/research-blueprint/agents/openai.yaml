@@ -1,0 +1,5 @@
+interface:
+  display_name: "Research Blueprint"
+  short_description: "Explicit executable academic research planning"
+policy:
+  allow_implicit_invocation: false

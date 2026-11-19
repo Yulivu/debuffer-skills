@@ -1,0 +1,5 @@
+interface:
+  display_name: "Paper Claim Audit"
+  short_description: "Explicit paper-number and claim evidence audit"
+policy:
+  allow_implicit_invocation: false

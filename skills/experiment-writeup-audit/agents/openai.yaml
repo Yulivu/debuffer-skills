@@ -1,0 +1,5 @@
+interface:
+  display_name: "Experiment Writeup Audit"
+  short_description: "Explicit experiment coverage and reporting audit"
+policy:
+  allow_implicit_invocation: false

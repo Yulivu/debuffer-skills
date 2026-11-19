@@ -1,0 +1,5 @@
+interface:
+  display_name: "Anonymous Code Package"
+  short_description: "Explicit anonymous research code release preparation"
+policy:
+  allow_implicit_invocation: false

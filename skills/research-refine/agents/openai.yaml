@@ -1,0 +1,5 @@
+interface:
+  display_name: "Research Refine"
+  short_description: "Explicit problem anchor and method thesis freeze"
+policy:
+  allow_implicit_invocation: false

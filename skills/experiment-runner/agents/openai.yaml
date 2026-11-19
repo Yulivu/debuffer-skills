@@ -1,0 +1,5 @@
+interface:
+  display_name: "Experiment Runner"
+  short_description: "Explicit research experiment execution and provenance"
+policy:
+  allow_implicit_invocation: false

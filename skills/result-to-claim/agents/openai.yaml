@@ -1,0 +1,5 @@
+interface:
+  display_name: "Result to Claim"
+  short_description: "Explicit evidence-supported claim judgment"
+policy:
+  allow_implicit_invocation: false

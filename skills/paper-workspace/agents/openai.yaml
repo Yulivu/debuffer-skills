@@ -1,0 +1,5 @@
+interface:
+  display_name: "Paper Workspace"
+  short_description: "Explicit venue template and manuscript workspace"
+policy:
+  allow_implicit_invocation: false

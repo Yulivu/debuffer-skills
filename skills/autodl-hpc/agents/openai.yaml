@@ -1,0 +1,5 @@
+interface:
+  display_name: "AutoDL and HPC"
+  short_description: "Explicit gated remote GPU and HPC execution"
+policy:
+  allow_implicit_invocation: false

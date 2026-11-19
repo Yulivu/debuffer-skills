@@ -1,0 +1,39 @@
+{
+  "name": "debuffer",
+  "version": "1.0.0",
+  "description": "Academic research skills for ideas, literature, experiments, audits, writing, and paper delivery.",
+  "author": {
+    "name": "Yulivu",
+    "url": "https://github.com/Yulivu"
+  },
+  "homepage": "https://github.com/Yulivu/debuffer-skills",
+  "repository": "https://github.com/Yulivu/debuffer-skills",
+  "license": "MIT",
+  "keywords": [
+    "academic-research",
+    "paper-writing",
+    "literature-review",
+    "experiments",
+    "citations"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Debuffer Academic Skills",
+    "shortDescription": "Evidence-grounded academic research workflows",
+    "longDescription": "Research-only skills for candidate discovery, method planning, literature, experiments, evidence audits, writing, and paper delivery.",
+    "developerName": "Yulivu",
+    "category": "Research",
+    "capabilities": [
+      "Research planning",
+      "Literature synthesis",
+      "Experiment evidence",
+      "Academic writing"
+    ],
+    "defaultPrompt": [
+      "Turn this direction into a method-paper research plan.",
+      "Audit my paper claims and citations.",
+      "Create a venue-specific paper workspace."
+    ],
+    "brandColor": "#2F6F62"
+  }
+}

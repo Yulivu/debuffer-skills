@@ -1,0 +1,5 @@
+interface:
+  display_name: "Paper Plan"
+  short_description: "Explicit evidence-gated manuscript outline"
+policy:
+  allow_implicit_invocation: false

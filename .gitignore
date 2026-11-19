@@ -1,8 +1,6 @@
-# OS
+# OS and editors
 .DS_Store
 Thumbs.db
-
-# Editor
 *.swp
 *.swo
 *~
@@ -15,43 +13,30 @@ __pycache__/
 *.pyo
 .pytest_cache/
 .pytest_tmp/
+.venv/
+venv/
 
-# Environment
+# Local secrets and machine-specific configuration
 .env
-
-# Claude Code local config — contains API keys and personal settings
+.research.local.toml
 .claude/
-
-# Patent output — contains confidential invention details, do not commit
-patent/
-# Allow patent framework files (skills, templates, shared references)
-!skills/patent-pipeline/
-!skills/prior-art-search/
-!skills/patent-novelty-check/
-!skills/invention-structuring/
-!skills/claims-drafting/
-!skills/embodiment-description/
-!skills/figure-description/
-!skills/specification-writing/
-!skills/patent-review/
-!skills/jurisdiction-format/
-!skills/shared-references/patent-format-cn.md
-!skills/shared-references/patent-format-ep.md
-!skills/shared-references/patent-format-us.md
-!skills/shared-references/patent-writing-principles.md
-!skills/shared-references/prior-art-databases.md
-!templates/INVENTION_BRIEF_TEMPLATE.md
-!templates/PATENT_CLAIMS_TEMPLATE.md
-!templates/PATENT_SPECIFICATION_TEMPLATE.md
-
-# OMC runtime state
-.omc/
-
-# Legacy project runtime state
-.aris/
-
-# debuffer local registry of projects installed from this checkout
+.debuffer_local/
 .debuffer_registry/
 
-# Local handoff memory for platform/thread switches; never commit
-.debuffer_local/
+# Research runtime state
+.debuffer_skills/
+.agents/skills/
+.aris/
+
+# Research data and generated assets
+Research/
+datasets/
+models/
+data/raw/
+data/interim/
+data/processed/
+data/annotations/
+experiments/runs/*
+!experiments/runs/README.md
+checkpoints/
+outputs/

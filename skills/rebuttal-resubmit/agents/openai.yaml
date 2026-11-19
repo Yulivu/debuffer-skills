@@ -1,0 +1,5 @@
+interface:
+  display_name: "Rebuttal and Resubmit"
+  short_description: "Explicit grounded rebuttal and venue migration"
+policy:
+  allow_implicit_invocation: false

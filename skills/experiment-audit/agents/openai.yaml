@@ -1,0 +1,5 @@
+interface:
+  display_name: "Experiment Audit"
+  short_description: "Explicit experiment integrity and leakage audit"
+policy:
+  allow_implicit_invocation: false

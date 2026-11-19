@@ -1,0 +1,5 @@
+interface:
+  display_name: "Grant Proposal"
+  short_description: "Explicit funder-specific academic proposal drafting"
+policy:
+  allow_implicit_invocation: false

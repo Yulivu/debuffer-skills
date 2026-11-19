@@ -1,0 +1,27 @@
+files:
+  bib: "paper/references.bib"
+  tex: "paper/main.tex"
+  output_dir: "paper/bibguard_output"
+
+network:
+  contact_email: ""
+  cache_enabled: true
+  cache_ttl_hours: 24
+  retry_total: 5
+  retry_backoff_factor: 1.5
+
+template: ""
+
+bibliography:
+  check_metadata: true
+  check_usage: true
+  check_duplicates: true
+  check_preprint_ratio: true
+  check_relevance: false
+
+submission_extra:
+  url_liveness: true
+  retraction: true
+
+output:
+  formats: [markdown, json]

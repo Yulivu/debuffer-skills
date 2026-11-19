@@ -1,3 +1,0 @@
-# debuffer Review Tracing — add these lines to your project's .gitignore
-# Traces contain full LLM prompts/responses and should stay project-local.
-.debuffer_skills/traces/

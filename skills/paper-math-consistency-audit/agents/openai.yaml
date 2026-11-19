@@ -1,0 +1,5 @@
+interface:
+  display_name: "Math Consistency Audit"
+  short_description: "Explicit notation, formula, and theorem consistency"
+policy:
+  allow_implicit_invocation: false

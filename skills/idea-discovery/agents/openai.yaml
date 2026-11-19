@@ -1,0 +1,5 @@
+interface:
+  display_name: "Idea Discovery"
+  short_description: "Explicit candidate discovery and user selection"
+policy:
+  allow_implicit_invocation: false

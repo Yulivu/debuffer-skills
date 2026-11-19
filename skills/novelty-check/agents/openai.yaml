@@ -1,0 +1,5 @@
+interface:
+  display_name: "Novelty Check"
+  short_description: "Explicit closest-work and novelty overlap audit"
+policy:
+  allow_implicit_invocation: false

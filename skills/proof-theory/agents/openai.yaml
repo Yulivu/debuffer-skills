@@ -1,0 +1,5 @@
+interface:
+  display_name: "Proof and Theory"
+  short_description: "Explicit theorem, derivation, and proof verification"
+policy:
+  allow_implicit_invocation: false

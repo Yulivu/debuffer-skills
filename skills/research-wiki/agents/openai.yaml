@@ -1,0 +1,5 @@
+interface:
+  display_name: "Research Wiki"
+  short_description: "Explicit persistent evidence-linked research memory"
+policy:
+  allow_implicit_invocation: false

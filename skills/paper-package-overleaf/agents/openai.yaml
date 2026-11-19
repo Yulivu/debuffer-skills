@@ -1,0 +1,5 @@
+interface:
+  display_name: "Overleaf Package"
+  short_description: "Explicit clean Overleaf source packaging"
+policy:
+  allow_implicit_invocation: false

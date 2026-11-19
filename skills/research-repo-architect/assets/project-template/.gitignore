@@ -1,0 +1,11 @@
+.research.local.toml
+assets/local/
+data/interim/*
+data/processed/*
+data/annotations/*
+experiments/runs/*
+!experiments/runs/README.md
+checkpoints/
+outputs/
+__pycache__/
+*.pyc

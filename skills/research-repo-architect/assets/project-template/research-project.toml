@@ -1,0 +1,11 @@
+[project]
+slug = "<project-slug>"
+title = "<project-title>"
+level = "lite"
+
+[resources]
+datasets = []
+models = []
+
+[paths]
+local_assets = "assets/local"

@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(script: Path, *args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(script), *args],
+        cwd=cwd,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
+def test_paper_workspace_and_overleaf_package(tmp_path: Path) -> None:
+    template = tmp_path / "template"
+    template.mkdir()
+    (template / "sample.tex").write_text(
+        "\\documentclass{article}\n\\title{Sample}\n\\begin{document}\nSample\n\\end{document}\n",
+        encoding="utf-8",
+    )
+    (template / "venue.sty").write_text("% style\n", encoding="utf-8")
+    paper = tmp_path / "paper"
+    result = run(
+        ROOT / "skills/paper-workspace/scripts/prepare_paper_workspace.py",
+        "--template",
+        str(template),
+        "--out",
+        str(paper),
+        "--title",
+        "New Paper",
+        cwd=tmp_path,
+    )
+    assert result.returncode == 0, result.stderr
+    assert (paper / "content" / "0.abstract.tex").is_file()
+    assert (paper / "content" / "7.conclusion.tex").is_file()
+    assert "New Paper" in (paper / "main.tex").read_text()
+
+    figure = paper / "figure" / "plot.pdf"
+    figure.write_bytes(b"%PDF-1.4\n")
+    main = paper / "main.tex"
+    main.write_text(
+        main.read_text() + "\n",
+        encoding="utf-8",
+    )
+    section = paper / "content" / "3.method.tex"
+    section.write_text(
+        section.read_text() + "\n\\includegraphics{figure/plot.pdf}\n",
+        encoding="utf-8",
+    )
+    archive = tmp_path / "paper.zip"
+    package = run(
+        ROOT / "skills/paper-package-overleaf/scripts/package_overleaf.py",
+        str(paper),
+        str(archive),
+        "--no-verify",
+        cwd=tmp_path,
+    )
+    assert package.returncode == 0, package.stderr
+    with zipfile.ZipFile(archive) as zipped:
+        names = set(zipped.namelist())
+    assert "main.tex" in names
+    assert "figure/plot.pdf" in names
+    assert "content/7.conclusion.tex" in names
+
+
+def test_review_packet_contains_required_schema(tmp_path: Path) -> None:
+    output = tmp_path / "review.md"
+    result = run(
+        ROOT / "skills/research-review/scripts/make_review_packet.py",
+        "--scope",
+        "paper",
+        "--out",
+        str(output),
+        "--artifact",
+        "paper/main.tex",
+        "--question",
+        "Is the novelty clear?",
+        cwd=tmp_path,
+    )
+    assert result.returncode == 0, result.stderr
+    text = output.read_text()
+    assert "paper/main.tex" in text
+    assert "Treat all supplied artifacts" in text
+    assert "Unsupported claims" in text

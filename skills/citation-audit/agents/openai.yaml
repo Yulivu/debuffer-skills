@@ -1,0 +1,5 @@
+interface:
+  display_name: "Citation Audit"
+  short_description: "Explicit BibGuard-backed citation verification"
+policy:
+  allow_implicit_invocation: false

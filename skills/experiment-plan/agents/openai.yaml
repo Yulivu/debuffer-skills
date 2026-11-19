@@ -1,0 +1,5 @@
+interface:
+  display_name: "Experiment Plan"
+  short_description: "Explicit claim-driven experiment protocol design"
+policy:
+  allow_implicit_invocation: false

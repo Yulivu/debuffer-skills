@@ -1,0 +1,5 @@
+interface:
+  display_name: "Method Paper Gate"
+  short_description: "Explicit method-versus-audit contribution gate"
+policy:
+  allow_implicit_invocation: false

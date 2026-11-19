@@ -1,0 +1,6 @@
+[roots]
+# Uncomment only for a non-standard local layout.
+# root = "<research-root>"
+# datasets = "<datasets-root>"
+# models = "<models-root>"
+# projects = "<projects-root>"
