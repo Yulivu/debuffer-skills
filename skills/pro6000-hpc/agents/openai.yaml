@@ -1,0 +1,5 @@
+interface:
+  display_name: "Pro6000 HPC"
+  short_description: "Explicit Pro6000 GPU server operations guide"
+policy:
+  allow_implicit_invocation: false

@@ -1,12 +1,13 @@
 # Academic Skill Library Audit
 
-Active skills: 27
+Active skills: 28
 Over 300 lines: 0
 Over 500 lines: 0
 
 ## Largest Skills
 
 - `research-repo-architect`: 119 lines
+- `pro6000-hpc`: 108 lines
 - `paper-workspace`: 66 lines
 - `research-pipeline`: 66 lines
 - `paper-writing`: 62 lines
@@ -15,7 +16,6 @@ Over 500 lines: 0
 - `research-lit`: 55 lines
 - `anonymous-code-package`: 54 lines
 - `experiment-plan`: 54 lines
-- `experiment-runner`: 48 lines
 
 ## Stale Signals
 

@@ -1,6 +1,6 @@
 # debuffer-skills
 
-Academic research skills for Codex. The pack contains 27 research-specific
+Academic research skills for Codex. The pack contains 28 research-specific
 capabilities and does not vendor general document, coding, testing, PDF,
 spreadsheet, or presentation tooling.
 
@@ -39,7 +39,7 @@ All other capabilities are explicit workflow or audit skills:
 
 - planning: `idea-discovery`, `method-paper-gate`, `research-refine`,
   `research-blueprint`, `experiment-plan`
-- execution: `experiment-runner`, `autodl-hpc`
+- execution: `experiment-runner`, `autodl-hpc`, `pro6000-hpc`
 - paper delivery: `paper-plan`, `paper-workspace`,
   `paper-package-overleaf`, `anonymous-code-package`
 - post-submission and theory: `proof-theory`, `rebuttal-resubmit`

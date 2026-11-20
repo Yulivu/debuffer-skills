@@ -1,0 +1,85 @@
+# Pro6000 Remote Runbook
+
+## Preflight
+
+```bash
+hostname
+date "+%F %T %z"
+whoami
+free -h
+df -h /data/yuli "$HOME"
+nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu \
+  --format=csv
+nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory \
+  --format=csv
+```
+
+Verify code revision:
+
+```bash
+cd "$CODE_ROOT"
+git status --short
+git rev-parse HEAD
+git pull --ff-only
+```
+
+Do not use `git reset --hard` or force push.
+
+## Smoke
+
+Run one tiny task with the selected GPU UUID and write output only under
+`PROJECT_DATA/runs/smoke/<run-id>/`.
+
+Check:
+
+- process exits or reaches the expected step;
+- log has no immediate error;
+- output files are parseable;
+- selected GPU UUID matches `CUDA_VISIBLE_DEVICES`;
+- disk and memory remain safe.
+
+## Long Run
+
+Prefer `tmux`, or use `nohup` with a project log:
+
+```bash
+LOG="$PROJECT_DATA/logs/<run-id>.log"
+nohup <exact-command> >"$LOG" 2>&1 &
+PID=$!
+```
+
+Record PID, GPU UUID, Git commit, config, log, and output directory.
+
+## Monitoring
+
+```bash
+ps -fp "$PID"
+tail -n 100 "$LOG"
+nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory \
+  --format=csv
+```
+
+A live process is not proof of correct execution. Check metrics, error logs,
+step count, output files, and the selected GPU.
+
+## Stop
+
+Stop only a PID confirmed to belong to the current project:
+
+```bash
+ps -fp "$PID"
+kill -TERM "$PID"
+```
+
+Wait up to 60 seconds, then use `kill -KILL` only if the confirmed project PID
+is still alive. Never use broad process-name kills.
+
+Never stop the shared machine.
+
+## Result Transfer
+
+Collect only report or audit artifacts unless the user requests a larger raw
+run transfer. Verify size, SHA-256, JSON parseability, row counts, and expected
+file set after transfer.
+
+Do not treat untransferred terminal output as evidence.

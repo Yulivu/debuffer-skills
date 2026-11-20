@@ -29,6 +29,7 @@ EXPECTED = {
     "paper-plan",
     "paper-workspace",
     "paper-writing",
+    "pro6000-hpc",
     "proof-theory",
     "rebuttal-resubmit",
     "research-blueprint",
