@@ -1,7 +1,7 @@
 # debuffer-skills Agent Guide
 
-This repository is an academic research skill pack. It is not a general
-software-engineering framework.
+This repository is an academic research skill pack, not a general software
+engineering framework.
 
 ## Repository Contract
 
@@ -37,9 +37,12 @@ description boundaries.
 - Prefer a reference or deterministic helper over another skill.
 - Do not add a skill for a capability available from the Codex marketplace.
 - Do not add generic engineering tutorials.
-- Do not hard-code machine-specific paths.
-- Preserve user changes and do not delete research evidence.
-- Do not reintroduce automatic review loops.
+- Use relative paths, dynamic project roots, environment variables, or ignored
+  local configuration. Do not commit machine-specific absolute paths.
+- Preserve user changes and never delete uncertain research assets.
+- Do not reintroduce automatic review or revision loops.
+- Do not commit datasets, downloaded weights, checkpoints, run outputs, secrets,
+  or connection details.
 
 ## Validation
 
@@ -47,11 +50,6 @@ description boundaries.
 python tools/check_skills_inventory.py
 python tools/audit_skill_library.py --stdout
 python -m pytest tests -q
-git diff --check
-```
-
-Before release, run:
-
-```bash
 python skills/research-repo-architect/scripts/check_portable_paths.py .
+git diff --check
 ```
