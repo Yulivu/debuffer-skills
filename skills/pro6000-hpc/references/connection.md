@@ -36,4 +36,18 @@ outside the repository if the client does not expand these variables.
 - Never paste a private key into chat.
 - Never put a private key, password, token, or fingerprint in Git.
 
+## Authentication Read-Only Boundary
+
+Normal connection setup is read-only with respect to account authorization.
+Do not edit `authorized_keys`, `sshd_config`, SSH key material, or authentication
+entries in `known_hosts` to repair a transfer or connection.
+
+- `authorized_keys` controls which keys may log in as the account.
+- `known_hosts` records which host keys the client trusts.
+- Editing either file uses a different failure domain and requires a separate,
+  explicitly authorized authentication-change task.
+- If only one shared login credential set exists, stop instead of changing it.
+
+Read `auth-change-safety.md` before any approved authentication change.
+
 Run `python scripts/check_pro6000_config.py` before the first connection.

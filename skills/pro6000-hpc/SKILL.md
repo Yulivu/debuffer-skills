@@ -1,11 +1,35 @@
 ---
 name: pro6000-hpc
-description: Use the pro6000 or Pro6000 shared GPU server safely for academic experiments when the user explicitly names pro6000, Pro6000, Pro 6000, pro6000-hpc, yy_pro6000x4, the wml account, or the Yuli code area. Covers $HOME/Yuli project code, /data/yuli storage, raw data, shared weights, GPU0/1 allocation, network downloads, long-running jobs, result transfer, and cleanup. Do not infer Pro6000 from a generic GPU request.
+description: Use the pro6000 or Pro6000 shared GPU server safely for academic experiments when the user explicitly names pro6000, Pro6000, Pro 6000, pro6000-hpc, yy_pro6000x4, the wml account, or the Yuli code area. Covers $HOME/Yuli project code, /data/yuli storage, raw data, shared weights, GPU0/1 allocation, network downloads, long-running jobs, result transfer, cleanup, and hard-stopped authentication changes. Do not infer Pro6000 from a generic GPU request.
 ---
 
 # Pro6000 HPC
 
 This is a machine-specific remote GPU skill, peer to `autodl-hpc`.
+
+## Authentication Hard Stop
+
+This rule has higher priority than every execution, transfer, and repair
+workflow in this skill.
+
+- Asset migration and authentication changes are separate tasks.
+- Do not modify authentication entries in `authorized_keys`, `sshd_config`,
+  SSH keys, or `known_hosts` while migrating assets.
+- If the target host has only one shared login credential set, those
+  authentication entries are read-only. Stop rather than repairing access
+  inside the current task.
+- Before an explicitly authorized authentication change, require at least one
+  independently verified fallback channel that does not depend on the
+  credential being changed.
+- Use only the backed-up, atomic, independently verified temporary-key state
+  machine in `references/auth-change-safety.md`.
+- Do not use inline `grep`, shell substitution, or `rm -f` to remove keys.
+- If the marker is empty, the authorization file would become empty, or the
+  original key cannot be verified, enter `SSH_LOCKOUT` and stop.
+- During `SSH_LOCKOUT`, do not restart SSH, reload the host, or reboot. Keep
+  every live session open until a backup channel is proven.
+
+No fallback channel means no authentication change.
 
 ## Activation
 
@@ -35,6 +59,11 @@ PRO6000_IDENTITY_FILE
 
 Never commit or print private keys, passwords, tokens, subscriptions, cookies,
 host-key fingerprints, or resolved connection profiles.
+
+Authentication-file mutation is outside ordinary connection setup. Read
+`references/auth-change-safety.md` before any change to account authorization,
+SSH daemon authentication, SSH private/public key material, or known-host
+verification entries.
 
 ## yuli Storage Contract
 

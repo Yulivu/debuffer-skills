@@ -14,13 +14,22 @@ local machine
 The relay may be direct or connected through an SSH tunnel/SOCKS proxy. Bind
 proxy services to loopback and do not expose them publicly.
 
-## Temporary Key Lifecycle
+## Temporary Key Authentication Is Separate
 
-- Generate a temporary key on the relay.
-- Install only the public key on the target when required.
-- Keep the private key on the relay, outside Git and shared project folders.
-- Remove the public key and temporary private key after transfer.
-- Record whether the relay instance was destroyed or retained.
+Asset transfer must default authentication to read-only. Do not create or
+install a temporary login key as an incidental part of a download.
+
+If access genuinely requires a temporary key:
+
+1. stop the asset-transfer task;
+2. start a separately approved authentication-change task;
+3. prove a second independent login or recovery channel;
+4. follow `auth-change-safety.md` without shortcuts;
+5. return to transfer only after an independent SSH session succeeds.
+
+Keep the temporary private key on the relay, outside Git and shared project
+folders. A missing fallback channel is a hard stop, not an invitation to use
+the current shared key more aggressively.
 
 ## Download Verification
 
@@ -49,9 +58,15 @@ Record logs and verify target file count/size/checksum manifest.
 
 ## Cleanup
 
-- remove temporary public keys;
-- remove relay private key and known-hosts files;
+- remove temporary public keys only through the documented atomic state
+  machine;
+- remove exact temporary files through a reviewed script, never with
+  interpolated `grep -v` or `rm -f`;
 - remove temporary subscription, cookie, and token files;
 - clear shell history containing secrets;
 - stop temporary proxy ports;
 - ask the owner whether to destroy or retain the relay instance.
+
+Retain the authorization backup until the primary key has been verified from a
+new session and the owner accepts the result. If verification fails, enter
+`SSH_LOCKOUT` and do not reboot.

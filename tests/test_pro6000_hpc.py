@@ -10,6 +10,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "pro6000-hpc"
+AUTH_SAFETY = SKILL / "references" / "auth-change-safety.md"
 
 
 def test_pro6000_core_paths_and_constraints() -> None:
@@ -23,6 +24,36 @@ def test_pro6000_core_paths_and_constraints() -> None:
     assert "GPU0 and GPU1" in text
     assert "GPU2 and GPU3 are forbidden" in text
     assert "Do not shut down the shared Pro6000 machine" in text
+
+
+def test_pro6000_authentication_change_hard_stop() -> None:
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    safety = AUTH_SAFETY.read_text(encoding="utf-8")
+
+    assert "Authentication Hard Stop" in text
+    assert "Asset migration and authentication changes are separate tasks" in text
+    assert "only one shared login credential set" in text
+    assert "independently verified fallback channel" in text
+    assert "references/auth-change-safety.md" in text
+    assert "No fallback channel means no authentication change" in text
+    assert text.index("Authentication Hard Stop") < text.index("## Activation")
+
+    for required in (
+        "Required Fallback Channel",
+        "Temporary Key State Machine",
+        "Mandatory Abort Conditions",
+        "Forbidden Cleanup Patterns",
+        "SSH_LOCKOUT Recovery",
+        "`authorized_keys` is the account-level login allowlist",
+        "Never\nreboot",
+        "grep -v \"$EMPTY_VARIABLE\"",
+        "rm -f ...",
+        "mode `0400`",
+        "primary-key verification fails after temporary-key removal",
+        "os.replace",
+        "read-only backup",
+    ):
+        assert required in safety
 
 
 def test_pro6000_explicit_trigger_metadata() -> None:
@@ -43,7 +74,7 @@ def test_pro6000_explicit_trigger_metadata() -> None:
     )
     assert policy["policy"]["allow_implicit_invocation"] is False
     assert "pro6000" in policy["interface"]["short_description"]
-    assert "pro6000-hpc" in policy["interface"]["short_description"]
+    assert "auth changes" in policy["interface"]["short_description"]
     assert "Yuli" in policy["interface"]["short_description"]
 
 

@@ -1,5 +1,9 @@
 # Pro6000 Remote Runbook
 
+Authentication files are read-only by default. If SSH access fails or the host
+appears locked out, stop and read `auth-change-safety.md`. Do not reboot or
+reload SSH to recover access.
+
 ## Preflight
 
 ```bash
