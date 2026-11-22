@@ -1,5 +1,5 @@
 interface:
   display_name: "Pro6000 HPC"
-  short_description: "Explicit Pro6000 GPU server operations guide"
+  short_description: "Explicit pro6000-hpc or Pro 6000 GPU operations for wml and Yuli storage"
 policy:
   allow_implicit_invocation: false

@@ -1,13 +1,16 @@
 # Storage, Raw Data, And Shared Weights
 
-Use `yuli` paths directly:
+Use the `wml` account paths directly:
 
 ```text
-CODE_ROOT       $HOME/yuli/<project>
+CODE_ROOT       $HOME/Yuli/<project>
 PROJECT_DATA    /data/yuli/projects/<project>
 RAW_DATA        /data/yuli/raw_data
 SHARED_WEIGHTS  /data/yuli/weights
 ```
+
+`$HOME` is the `wml` account home. The code root uses uppercase `Yuli`.
+Do not create project code under `$HOME/yuli`.
 
 ## Project Data
 

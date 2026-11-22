@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "pro6000-hpc"
@@ -15,10 +17,25 @@ def test_pro6000_core_paths_and_constraints() -> None:
     assert "/data/yuli/raw_data" in text
     assert "/data/yuli/weights" in text
     assert "/data/yuli/projects/<project>" in text
-    assert "$HOME/yuli/<project>" in text
+    assert "$HOME/Yuli/<project>" in text
+    assert "$HOME/yuli/<project>" not in text
+    assert "uppercase `Yuli`" in text
     assert "GPU0 and GPU1" in text
     assert "GPU2 and GPU3 are forbidden" in text
     assert "Do not shut down the shared Pro6000 machine" in text
+
+
+def test_pro6000_explicit_trigger_metadata() -> None:
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    for cue in ("Pro6000", "Pro 6000", "pro6000-hpc", "yy_pro6000x4", "wml", "Yuli"):
+        assert cue in text
+
+    policy = yaml.safe_load(
+        (SKILL / "agents" / "openai.yaml").read_text(encoding="utf-8")
+    )
+    assert policy["policy"]["allow_implicit_invocation"] is False
+    assert "pro6000-hpc" in policy["interface"]["short_description"]
+    assert "Yuli" in policy["interface"]["short_description"]
 
 
 def test_pro6000_skill_has_no_known_credentials() -> None:

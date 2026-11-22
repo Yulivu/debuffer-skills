@@ -1,14 +1,24 @@
 ---
 name: pro6000-hpc
-description: Use the Pro6000 shared GPU server safely for academic experiments, including yuli project storage, raw data, shared weights, GPU0/1 allocation, network downloads, long-running jobs, result transfer, and cleanup. Use only when the user explicitly requests Pro6000 or yy_pro6000x4 operations.
+description: Use the Pro6000 or Pro 6000 shared GPU server safely for academic experiments when the user explicitly names Pro6000, pro6000-hpc, yy_pro6000x4, the wml account, or the Yuli code area. Covers $HOME/Yuli project code, /data/yuli storage, raw data, shared weights, GPU0/1 allocation, network downloads, long-running jobs, result transfer, and cleanup. Do not infer Pro6000 from a generic GPU request.
 ---
 
 # Pro6000 HPC
 
 This is a machine-specific remote GPU skill, peer to `autodl-hpc`.
 
-Use it only when Pro6000 is explicitly named. Do not infer Pro6000 from a
-generic request to run on a GPU.
+## Activation
+
+Load this skill when the user explicitly uses any of these cues:
+
+- `Pro6000`, `Pro 6000`, or `pro6000-hpc`;
+- `yy_pro6000x4`;
+- the `wml` account or the `Yuli` code area;
+- Pro6000 storage, GPU, network, or runbook operations.
+
+Do not infer Pro6000 from a generic request to run on a GPU. If the user names
+only a generic remote GPU, use the applicable generic workflow or ask which
+host they mean.
 
 ## Credentials
 
@@ -28,10 +38,10 @@ host-key fingerprints, or resolved connection profiles.
 
 ## yuli Storage Contract
 
-`yuli` has access to the shared Pro6000 roots:
+The `wml` account has access to the shared Pro6000 roots:
 
 ```text
-CODE_ROOT       $HOME/yuli/<project>
+CODE_ROOT       $HOME/Yuli/<project>
 PROJECT_DATA    /data/yuli/projects/<project>
 RAW_DATA        /data/yuli/raw_data
 SHARED_WEIGHTS  /data/yuli/weights
@@ -39,6 +49,8 @@ SHARED_WEIGHTS  /data/yuli/weights
 
 Read `references/storage-and-raw-data.md` before moving data or weights.
 
+- `$HOME` is the `wml` account home. The code root uses uppercase `Yuli`.
+- Do not use `$HOME/yuli` for project code.
 - Keep code and small configs in `CODE_ROOT`.
 - Keep project environments, logs, cache, checkpoints, processed data, and run
   outputs in `PROJECT_DATA`.
