@@ -27,13 +27,22 @@ def test_pro6000_core_paths_and_constraints() -> None:
 
 def test_pro6000_explicit_trigger_metadata() -> None:
     text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-    for cue in ("Pro6000", "Pro 6000", "pro6000-hpc", "yy_pro6000x4", "wml", "Yuli"):
+    for cue in (
+        "pro6000",
+        "Pro6000",
+        "Pro 6000",
+        "pro6000-hpc",
+        "yy_pro6000x4",
+        "wml",
+        "Yuli",
+    ):
         assert cue in text
 
     policy = yaml.safe_load(
         (SKILL / "agents" / "openai.yaml").read_text(encoding="utf-8")
     )
     assert policy["policy"]["allow_implicit_invocation"] is False
+    assert "pro6000" in policy["interface"]["short_description"]
     assert "pro6000-hpc" in policy["interface"]["short_description"]
     assert "Yuli" in policy["interface"]["short_description"]
 

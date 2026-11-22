@@ -1,6 +1,6 @@
 ---
 name: pro6000-hpc
-description: Use the Pro6000 or Pro 6000 shared GPU server safely for academic experiments when the user explicitly names Pro6000, pro6000-hpc, yy_pro6000x4, the wml account, or the Yuli code area. Covers $HOME/Yuli project code, /data/yuli storage, raw data, shared weights, GPU0/1 allocation, network downloads, long-running jobs, result transfer, and cleanup. Do not infer Pro6000 from a generic GPU request.
+description: Use the pro6000 or Pro6000 shared GPU server safely for academic experiments when the user explicitly names pro6000, Pro6000, Pro 6000, pro6000-hpc, yy_pro6000x4, the wml account, or the Yuli code area. Covers $HOME/Yuli project code, /data/yuli storage, raw data, shared weights, GPU0/1 allocation, network downloads, long-running jobs, result transfer, and cleanup. Do not infer Pro6000 from a generic GPU request.
 ---
 
 # Pro6000 HPC
@@ -11,7 +11,7 @@ This is a machine-specific remote GPU skill, peer to `autodl-hpc`.
 
 Load this skill when the user explicitly uses any of these cues:
 
-- `Pro6000`, `Pro 6000`, or `pro6000-hpc`;
+- `pro6000`, `Pro6000`, `Pro 6000`, or `pro6000-hpc`;
 - `yy_pro6000x4`;
 - the `wml` account or the `Yuli` code area;
 - Pro6000 storage, GPU, network, or runbook operations.
