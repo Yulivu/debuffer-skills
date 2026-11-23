@@ -39,15 +39,20 @@ outside the repository if the client does not expand these variables.
 ## Authentication Read-Only Boundary
 
 Normal connection setup is read-only with respect to account authorization.
-Do not edit `authorized_keys`, `sshd_config`, SSH key material, or authentication
-entries in `known_hosts` to repair a transfer or connection.
+Do not edit `authorized_keys`, `sshd_config`, SSH key material, authentication
+entries in `known_hosts`, or their permissions to repair a transfer or
+connection.
 
 - `authorized_keys` controls which keys may log in as the account.
 - `known_hosts` records which host keys the client trusts.
 - Editing either file uses a different failure domain and requires a separate,
   explicitly authorized authentication-change task.
+- During asset migration, do not run `chmod`, `chown`, `rm`, or `mv` on
+  authentication objects.
 - If only one shared login credential set exists, stop instead of changing it.
 
 Read `auth-change-safety.md` before any approved authentication change.
 
-Run `python scripts/check_pro6000_config.py` before the first connection.
+Run `python scripts/check_pro6000_config.py` before the first connection. After
+connecting, run `python scripts/check_ssh_permissions.py --home "$HOME"` before
+and after an asset migration. It only reports; it never repairs permissions.

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import os
+import stat
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import yaml
 
 
@@ -33,23 +35,30 @@ def test_pro6000_authentication_change_hard_stop() -> None:
     assert "Authentication Hard Stop" in text
     assert "Asset migration and authentication changes are separate tasks" in text
     assert "only one shared login credential set" in text
-    assert "independently verified fallback channel" in text
+    assert "current primary SSH session and a second independent SSH session" in text
+    assert "scripts/check_ssh_permissions.py" in text
+    assert "Do not run `chmod`, `chown`, `rm`, or `mv`" in text
     assert "references/auth-change-safety.md" in text
-    assert "No fallback channel means no authentication change" in text
+    assert "No second independent channel means no authentication change" in text
     assert text.index("Authentication Hard Stop") < text.index("## Activation")
 
     for required in (
-        "Required Fallback Channel",
+        "Permission Assertions Only",
+        "Two Independent Channels",
         "Temporary Key State Machine",
+        "Separate Temporary-Key Removal",
         "Mandatory Abort Conditions",
         "Forbidden Cleanup Patterns",
         "SSH_LOCKOUT Recovery",
         "`authorized_keys` is the account-level login allowlist",
         "Never\nreboot",
         "grep -v \"$EMPTY_VARIABLE\"",
+        "grep -v \"$marker\"",
         "rm -f ...",
         "mode `0400`",
+        "primary-key login fails before temporary-key removal",
         "primary-key verification fails after temporary-key removal",
+        "`StrictModes` rejects an otherwise valid key",
         "os.replace",
         "read-only backup",
     ):
@@ -121,3 +130,59 @@ def test_pro6000_config_checker_does_not_print_values(tmp_path: Path) -> None:
     assert "example.invalid" not in result.stdout
     assert "2222" not in result.stdout
     assert "placeholder" not in result.stdout
+
+
+def _make_ssh_home(tmp_path: Path) -> tuple[Path, Path, Path]:
+    home = tmp_path / "home"
+    home.mkdir()
+    home.chmod(0o750)
+    ssh_dir = home / ".ssh"
+    ssh_dir.mkdir()
+    ssh_dir.chmod(0o700)
+    authorized_keys = ssh_dir / "authorized_keys"
+    authorized_keys.write_text("ssh-ed25519 placeholder test\n", encoding="utf-8")
+    authorized_keys.chmod(0o600)
+    return home, ssh_dir, authorized_keys
+
+
+def _run_permission_checker(home: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [
+            sys.executable,
+            str(SKILL / "scripts" / "check_ssh_permissions.py"),
+            "--home",
+            str(home),
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permission assertions")
+def test_ssh_permission_checker_accepts_safe_state_without_writes(
+    tmp_path: Path,
+) -> None:
+    home, ssh_dir, authorized_keys = _make_ssh_home(tmp_path)
+    result = _run_permission_checker(home)
+
+    assert result.returncode == 0
+    assert "SSH permission assertions OK" in result.stdout
+    assert stat.S_IMODE(ssh_dir.stat().st_mode) == 0o700
+    assert stat.S_IMODE(authorized_keys.stat().st_mode) == 0o600
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permission assertions")
+def test_ssh_permission_checker_fails_closed_without_chmod(tmp_path: Path) -> None:
+    home, ssh_dir, authorized_keys = _make_ssh_home(tmp_path)
+    ssh_dir.chmod(0o755)
+    authorized_keys.chmod(0o644)
+
+    result = _run_permission_checker(home)
+
+    assert result.returncode == 1
+    assert "SSH permission assertions FAILED (nothing changed)" in result.stdout
+    assert "expected mode 700" in result.stdout
+    assert "expected mode 600" in result.stdout
+    assert stat.S_IMODE(ssh_dir.stat().st_mode) == 0o755
+    assert stat.S_IMODE(authorized_keys.stat().st_mode) == 0o644

@@ -10,6 +10,7 @@ reload SSH to recover access.
 hostname
 date "+%F %T %z"
 whoami
+python scripts/check_ssh_permissions.py --home "$HOME"
 free -h
 df -h /data/yuli "$HOME"
 nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu \

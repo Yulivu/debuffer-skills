@@ -31,7 +31,7 @@ generation are installed separately and are not duplicated here.
 |---|---|
 | `experiment-runner` | Research implementation, local runs, monitoring, raw provenance |
 | `autodl-hpc` | Approved remote GPU/HPC preflight, smoke, formal runs, and transfer |
-| `pro6000-hpc` | Explicit `pro6000` / `Pro6000` / `yy_pro6000x4` host, wml `$HOME/Yuli` code, transfer, network, runbook, and hard-stopped authentication changes |
+| `pro6000-hpc` | Explicit `pro6000` / `Pro6000` / `yy_pro6000x4` host, wml `$HOME/Yuli` code, transfer, network, read-only SSH permission assertions, and hard-stopped authentication changes |
 | `paper-workspace` | Official venue template and numbered paper workspace |
 | `paper-package-overleaf` | Clean dependency collection, zip, and rebuild verification |
 | `anonymous-code-package` | Anonymous release snapshot and 4open publication checklist |

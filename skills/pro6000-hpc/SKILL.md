@@ -13,23 +13,37 @@ This rule has higher priority than every execution, transfer, and repair
 workflow in this skill.
 
 - Asset migration and authentication changes are separate tasks.
+- Treat `~/.ssh`, `authorized_keys`, `known_hosts`, `sshd_config`, and their
+  file or directory permissions as immutable production configuration during
+  asset migration.
 - Do not modify authentication entries in `authorized_keys`, `sshd_config`,
   SSH keys, or `known_hosts` while migrating assets.
+- Do not run `chmod`, `chown`, `rm`, or `mv` on those authentication objects
+  during asset migration.
 - If the target host has only one shared login credential set, those
   authentication entries are read-only. Stop rather than repairing access
   inside the current task.
-- Before an explicitly authorized authentication change, require at least one
-  independently verified fallback channel that does not depend on the
-  credential being changed.
+- Assert permissions with `scripts/check_ssh_permissions.py`. A mismatch is a
+  hard stop that must be reported, never repaired automatically.
+- Before an explicitly authorized authentication change, require both the
+  current primary SSH session and a second independent SSH session, admin
+  console, or physical terminal. Keep the current session open until a new
+  login succeeds.
 - Use only the backed-up, atomic, independently verified temporary-key state
   machine in `references/auth-change-safety.md`.
+- Do not automatically clean up a temporary migration key. Removal is a
+  separate rollback step after the original key count, fingerprints, and login
+  path are verified.
 - Do not use inline `grep`, shell substitution, or `rm -f` to remove keys.
 - If the marker is empty, the authorization file would become empty, or the
   original key cannot be verified, enter `SSH_LOCKOUT` and stop.
 - During `SSH_LOCKOUT`, do not restart SSH, reload the host, or reboot. Keep
   every live session open until a backup channel is proven.
 
-No fallback channel means no authentication change.
+No second independent channel means no authentication change.
+
+Permission violations are evidence of `StrictModes` lockout risk. Report them
+and stop; do not run `chmod` to make login work.
 
 ## Activation
 
