@@ -1,10 +1,23 @@
 # GPU And Runtime Rules
 
-## Allowed GPUs
+## Timed Allowed GPUs
 
-Only GPU0 and GPU1 are permitted.
+All times use Perth time (`Australia/Perth`, UTC+8, no daylight saving).
 
-Do not use, reset, modify, or stop processes on GPU2 or GPU3.
+| Time | Allowed GPUs |
+|---|---|
+| 07:00 through next-day 01:00 | GPU0 and GPU1 only |
+| 01:00 through 06:59 | GPU0-GPU3 from remaining capacity |
+
+GPU2/3 work must stop by 06:50 and be fully released before 07:00.
+
+All GPUs are shared during their windows. Do not use memory or utilization
+already needed by another task, and do not leave dummy allocations, idle
+notebooks, empty loops, or reserving processes on any GPU.
+
+For GPU2/3 or overnight work, read `night-gpu-window.md` and use
+`scripts/run_night_gpu.sh`. Use `scripts/check_gpu_capacity.sh` before any
+launch.
 
 Inspect:
 
@@ -23,8 +36,10 @@ GPU_UUID=$(nvidia-smi --query-gpu=index,uuid --format=csv,noheader \
 export CUDA_VISIBLE_DEVICES="$GPU_UUID"
 ```
 
-Before launch, verify the selected GPU has no heavy process. Never kill another
-user's process.
+Before launch, verify the selected GPU has spare memory and utilization. Leave
+at least 10-15% of total memory as headroom for existing processes. If another
+job is already intensive, choose another permitted GPU or delay the task. Never
+kill or renice another user's process.
 
 ## CPU
 

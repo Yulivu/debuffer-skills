@@ -1,5 +1,5 @@
 interface:
   display_name: "Pro6000 HPC"
-  short_description: "Explicit pro6000 or Pro6000 GPU operations with Yuli storage, read-only SSH permission checks, and hard-stopped auth changes"
+  short_description: "Explicit pro6000 GPU operations with canonical Yuli storage, timed GPU windows, local-only Git assumptions, and hard-stopped auth changes"
 policy:
   allow_implicit_invocation: false

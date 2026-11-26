@@ -13,18 +13,60 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "pro6000-hpc"
 AUTH_SAFETY = SKILL / "references" / "auth-change-safety.md"
+STORAGE = SKILL / "references" / "storage-and-shared-assets.md"
+REMOTE_RUNBOOK = SKILL / "references" / "remote-runbook.md"
+GPU_RUNTIME = SKILL / "references" / "gpu-and-runtime.md"
+NIGHT_GPU = SKILL / "references" / "night-gpu-window.md"
 
 
 def test_pro6000_core_paths_and_constraints() -> None:
     text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    storage = STORAGE.read_text(encoding="utf-8")
+    runbook = REMOTE_RUNBOOK.read_text(encoding="utf-8")
+    gpu_runtime = GPU_RUNTIME.read_text(encoding="utf-8")
+    night_gpu = NIGHT_GPU.read_text(encoding="utf-8")
+
+    assert "$HOME/Yuli/projects/<project>" in text
+    assert "/data/yuli/projects/<project>" in text
+    assert "/data/yuli/datasets" in text
+    assert "/data/yuli/models" in text
+    assert "PROJECTS.yaml" in text
+    assert "WORKSPACE_MIGRATION.md" in text
+    assert "TPAMI_IPAD" in text
     assert "/data/yuli/raw_data" in text
     assert "/data/yuli/weights" in text
-    assert "/data/yuli/projects/<project>" in text
-    assert "$HOME/Yuli/<project>" in text
+    assert "compatibility" in text
+    assert "Do not assume Pro6000 is connected to GitHub" in text
+
+    assert "RAW_DATA" not in text
+    assert "SHARED_WEIGHTS" not in text
+    assert "/data/yuli/datasets/<dataset-id>/<revision>/" in storage
+    assert "/data/yuli/models/<model-id>/<revision>/" in storage
+    assert "/data/yuli/weights" in storage
+    assert "/data/yuli/raw_data" in storage
+    assert "compatibility alias" in storage
+    assert "do not use them for new" in text
+    assert "$HOME/Yuli/PROJECTS.yaml" in runbook
+    assert 'readlink -f "$CODE_ROOT"' in runbook
+    assert 'readlink -f "$PROJECT_DATA"' in runbook
+    assert "git pull --ff-only" not in runbook
     assert "$HOME/yuli/<project>" not in text
     assert "uppercase `Yuli`" in text
-    assert "GPU0 and GPU1" in text
-    assert "GPU2 and GPU3 are forbidden" in text
+    assert "Australia/Perth" in text
+    assert "07:00 through next-day 01:00" in text
+    assert "01:00 through 06:59" in text
+    assert "GPU2/3 tasks must stop by 06:50" in text
+    assert "scripts/check_gpu_capacity.sh" in text
+    assert "scripts/run_night_gpu.sh" in text
+    assert "references/night-gpu-window.md" in text
+    assert "GPU2 and GPU3 are forbidden" not in text
+    assert "GPU2 and GPU3 are forbidden" not in gpu_runtime
+    assert "07:00 through next-day 01:00" in gpu_runtime
+    assert "01:00 through 06:59" in gpu_runtime
+    assert "10-15%" in text
+    assert "fake occupancy" in text
+    assert "Do not use dummy CUDA allocations" in night_gpu
+    assert "run_night_gpu.sh" in runbook
     assert "Do not shut down the shared Pro6000 machine" in text
 
 
@@ -85,6 +127,7 @@ def test_pro6000_explicit_trigger_metadata() -> None:
     assert "pro6000" in policy["interface"]["short_description"]
     assert "auth changes" in policy["interface"]["short_description"]
     assert "Yuli" in policy["interface"]["short_description"]
+    assert "canonical" in policy["interface"]["short_description"]
 
 
 def test_pro6000_skill_has_no_known_credentials() -> None:
@@ -100,6 +143,30 @@ def test_pro6000_skill_has_no_known_credentials() -> None:
         text = path.read_text(encoding="utf-8", errors="ignore")
         for value in forbidden:
             assert value not in text, f"sensitive value leaked in {path}"
+
+
+def test_pro6000_night_gpu_helpers_are_present_and_safe() -> None:
+    check = SKILL / "scripts" / "check_gpu_capacity.sh"
+    night = SKILL / "scripts" / "run_night_gpu.sh"
+
+    for path in (check, night):
+        assert path.is_file()
+        assert os.access(path, os.X_OK)
+        subprocess.run(["bash", "-n", str(path)], check=True)
+
+    check_text = check.read_text(encoding="utf-8")
+    night_text = night.read_text(encoding="utf-8")
+    reference = NIGHT_GPU.read_text(encoding="utf-8")
+
+    assert "PRO6000_GPU_HEADROOM_PCT" in check_text
+    assert "utilization.gpu" in check_text
+    assert "PRO6000_NIGHT_GPUS" in night_text
+    assert "2|3|2,3|3,2" in night_text
+    assert "Australia/Perth" in night_text
+    assert "06:50" in night_text
+    assert "--kill-after=120" in night_text
+    assert "CUDA_VISIBLE_DEVICES" in night_text
+    assert "timeout -> nice -> training command" in reference
 
 
 def test_pro6000_config_checker_does_not_print_values(tmp_path: Path) -> None:

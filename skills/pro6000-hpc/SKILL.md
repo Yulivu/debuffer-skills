@@ -1,6 +1,6 @@
 ---
 name: pro6000-hpc
-description: Use the pro6000 or Pro6000 shared GPU server safely for academic experiments when the user explicitly names pro6000, Pro6000, Pro 6000, pro6000-hpc, yy_pro6000x4, the wml account, or the Yuli code area. Covers $HOME/Yuli project code, /data/yuli storage, raw data, shared weights, GPU0/1 allocation, network downloads, long-running jobs, result transfer, cleanup, and hard-stopped authentication changes. Do not infer Pro6000 from a generic GPU request.
+description: Use the pro6000 or Pro6000 shared GPU server safely for academic experiments when the user explicitly names pro6000, Pro6000, Pro 6000, pro6000-hpc, yy_pro6000x4, the wml account, or the Yuli code area. Covers the canonical $HOME/Yuli/projects and /data/yuli/{projects,datasets,models} layout, timed GPU0-3 windows, network downloads, local-only version-control assumptions, long-running jobs, result transfer, cleanup, and hard-stopped authentication changes. Do not infer Pro6000 from a generic GPU request.
 ---
 
 # Pro6000 HPC
@@ -79,38 +79,65 @@ Authentication-file mutation is outside ordinary connection setup. Read
 SSH daemon authentication, SSH private/public key material, or known-host
 verification entries.
 
-## yuli Storage Contract
+## Yuli Workspace Contract
 
-The `wml` account has access to the shared Pro6000 roots:
+Read these server-side files before changing project paths:
 
 ```text
-CODE_ROOT       $HOME/Yuli/<project>
-PROJECT_DATA    /data/yuli/projects/<project>
-RAW_DATA        /data/yuli/raw_data
-SHARED_WEIGHTS  /data/yuli/weights
+$HOME/Yuli/PROJECTS.yaml
+$HOME/Yuli/WORKSPACE_MIGRATION.md
 ```
 
-Read `references/storage-and-raw-data.md` before moving data or weights.
+Canonical roots:
+
+```text
+CODE_ROOT       $HOME/Yuli/projects/<project>
+PROJECT_DATA    /data/yuli/projects/<project>
+DATASETS        /data/yuli/datasets
+MODELS          /data/yuli/models
+```
+
+Read `references/storage-and-shared-assets.md` before moving project data,
+datasets, models, caches, or checkpoints.
 
 - `$HOME` is the `wml` account home. The code root uses uppercase `Yuli`.
 - Do not use `$HOME/yuli` for project code.
+- Project names use the canonical names in `PROJECTS.yaml`.
 - Keep code and small configs in `CODE_ROOT`.
 - Keep project environments, logs, cache, checkpoints, processed data, and run
   outputs in `PROJECT_DATA`.
-- Use `RAW_DATA` as the canonical raw-data root.
-- Treat `SHARED_WEIGHTS` as read-only during ordinary experiments.
+- Shared downloadable datasets belong under `DATASETS/<dataset-id>/<revision>`.
+- Shared public models belong under `MODELS/<model-id>/<revision>`.
+- Treat published dataset and model versions as immutable and read-only.
+- Legacy paths such as `/data/yuli/raw_data`, `/data/yuli/weights`,
+  `/data/yuli/cvpr2`, and `/data/yuli/TierRank` are compatibility symlinks.
+  Read them only when needed; do not use them for new writes or new manifests.
+- `TPAMI_IPAD` is currently exposed as
+  `/data/yuli/projects/TPAMI_IPAD -> ipad_tpami` because IPAD jobs are active.
+  Do not rename the physical `ipad_tpami` directory while jobs use it.
 - Never overwrite or delete another member's directory or an existing shared
   dataset/model version.
+- Do not assume Pro6000 is connected to GitHub or that a local checkout can
+  `git pull`. Treat Git metadata as local operational state.
 
 ## GPU And Environment
 
 Read `references/gpu-and-runtime.md` before launching compute.
 
-- Only GPU0 and GPU1 may be used.
-- GPU2 and GPU3 are forbidden.
-- Resolve allowed GPUs by UUID and check current memory and processes.
-- One heavy experiment per allowed GPU.
+- All times use Perth time (`Australia/Perth`, UTC+8, no daylight saving).
+- From 07:00 through next-day 01:00, only GPU0 and GPU1 may be used.
+- From 01:00 through 06:59, GPU0-GPU3 may be used only from spare capacity.
+- GPU2/3 tasks must stop by 06:50 and be gone before 07:00.
+- Read `references/night-gpu-window.md` before any GPU2/3 use or overnight job.
+- Resolve GPUs by UUID and check current memory, utilization, and processes.
+- Leave at least 10-15% memory headroom for tasks already on a shared GPU.
+- Do not fake occupancy, reserve an idle GPU, or run workloads merely to keep
+  utilization high.
+- Do not kill, renice, or interfere with another user's process.
+- One heavy experiment per allocated GPU.
 - Default to at most 24 CPU threads per task.
+- Use `scripts/check_gpu_capacity.sh` before launch.
+- Use `scripts/run_night_gpu.sh` for GPU2/3 work.
 - Keep uv, Python, Hugging Face, Torch, XDG caches, and project environments
   under `PROJECT_DATA`.
 - Do not use `sudo` or modify system Python, CUDA, drivers, or global shell
@@ -136,7 +163,7 @@ Read `references/remote-runbook.md`.
 1. Validate local connection configuration without printing values.
 2. Run read-only host, disk, memory, and GPU checks.
 3. Confirm code revision and project paths.
-4. Run a tiny smoke task on GPU0 or GPU1.
+4. Run a tiny smoke task on an allowed GPU within its permitted time window.
 5. Record PID, GPU UUID, log, output directory, and expected completion signal.
 6. Run the approved experiment.
 7. Collect results with size and checksum verification.
@@ -152,11 +179,12 @@ machine-specific run contract.
 
 Record:
 
-- code path and Git commit;
+- canonical code path and local revision when available;
 - project data path;
-- raw-data dataset IDs and verification;
-- shared model IDs and read-only paths;
+- shared dataset IDs, revisions, manifests, and checksums;
+- shared model IDs, revisions, manifests, and read-only paths;
 - allowed GPU and UUID;
+- GPU time window and wrapper when GPU2/3 is used;
 - environment lock;
 - smoke, formal run, logs, and result transfer.
 

@@ -19,16 +19,38 @@ nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory \
   --format=csv
 ```
 
+Check the Perth GPU window before selecting GPU2/3:
+
+```bash
+TZ=Australia/Perth date "+%F %T %Z"
+```
+
+Read `night-gpu-window.md` and use `scripts/run_night_gpu.sh` for GPU2/3 work.
+GPU2/3 must be released before 07:00 Perth time.
+
+Verify canonical workspace paths:
+
+```bash
+test -f "$HOME/Yuli/PROJECTS.yaml"
+printf 'CODE_ROOT=%s\n' "$(readlink -f "$CODE_ROOT")"
+printf 'PROJECT_DATA=%s\n' "$(readlink -f "$PROJECT_DATA")"
+```
+
+The resolved paths must match the canonical entries described in
+`$HOME/Yuli/PROJECTS.yaml`. Do not redirect new outputs through a legacy
+compatibility symlink.
+
 Verify code revision:
 
 ```bash
 cd "$CODE_ROOT"
 git status --short
 git rev-parse HEAD
-git pull --ff-only
 ```
 
-Do not use `git reset --hard` or force push.
+Do not assume GitHub access. Do not pull, fetch, reset, rebase, or force push as
+part of an experiment preflight. Treat the local checkout as the execution
+revision and record it when available.
 
 ## Smoke
 
