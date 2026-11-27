@@ -1,6 +1,6 @@
 ---
 name: pro6000-hpc
-description: Use the pro6000 or Pro6000 shared GPU server safely for academic experiments when the user explicitly names pro6000, Pro6000, Pro 6000, pro6000-hpc, yy_pro6000x4, the wml account, or the Yuli code area. Covers the canonical $HOME/Yuli/projects and /data/yuli/{projects,datasets,models} layout, timed GPU0-3 windows, network downloads, local-only version-control assumptions, long-running jobs, result transfer, cleanup, and hard-stopped authentication changes. Do not infer Pro6000 from a generic GPU request.
+description: Use the pro6000 or Pro6000 shared GPU server safely for academic experiments when the user explicitly names pro6000, Pro6000, Pro 6000, pro6000-hpc, yy_pro6000x4, the wml account, or the Yuli code area. Covers the canonical $HOME/Yuli/projects and /data/yuli/{projects,datasets,models} layout, GPU0/1-only allocation from spare capacity, network downloads, local-only version-control assumptions, long-running jobs, result transfer, cleanup, and hard-stopped authentication changes. Do not infer Pro6000 from a generic GPU request.
 ---
 
 # Pro6000 HPC
@@ -124,11 +124,8 @@ datasets, models, caches, or checkpoints.
 
 Read `references/gpu-and-runtime.md` before launching compute.
 
-- All times use Perth time (`Australia/Perth`, UTC+8, no daylight saving).
-- From 07:00 through next-day 01:00, only GPU0 and GPU1 may be used.
-- From 01:00 through 06:59, GPU0-GPU3 may be used only from spare capacity.
-- GPU2/3 tasks must stop by 06:50 and be gone before 07:00.
-- Read `references/night-gpu-window.md` before any GPU2/3 use or overnight job.
+- GPU2 and GPU3 are forbidden at all times.
+- GPU0 and GPU1 may be used only from spare capacity.
 - Resolve GPUs by UUID and check current memory, utilization, and processes.
 - Leave at least 10-15% memory headroom for tasks already on a shared GPU.
 - Do not fake occupancy, reserve an idle GPU, or run workloads merely to keep
@@ -137,7 +134,6 @@ Read `references/gpu-and-runtime.md` before launching compute.
 - One heavy experiment per allocated GPU.
 - Default to at most 24 CPU threads per task.
 - Use `scripts/check_gpu_capacity.sh` before launch.
-- Use `scripts/run_night_gpu.sh` for GPU2/3 work.
 - Keep uv, Python, Hugging Face, Torch, XDG caches, and project environments
   under `PROJECT_DATA`.
 - Do not use `sudo` or modify system Python, CUDA, drivers, or global shell
@@ -163,7 +159,7 @@ Read `references/remote-runbook.md`.
 1. Validate local connection configuration without printing values.
 2. Run read-only host, disk, memory, and GPU checks.
 3. Confirm code revision and project paths.
-4. Run a tiny smoke task on an allowed GPU within its permitted time window.
+4. Run a tiny smoke task on GPU0 or GPU1.
 5. Record PID, GPU UUID, log, output directory, and expected completion signal.
 6. Run the approved experiment.
 7. Collect results with size and checksum verification.
@@ -184,7 +180,6 @@ Record:
 - shared dataset IDs, revisions, manifests, and checksums;
 - shared model IDs, revisions, manifests, and read-only paths;
 - allowed GPU and UUID;
-- GPU time window and wrapper when GPU2/3 is used;
 - environment lock;
 - smoke, formal run, logs, and result transfer.
 

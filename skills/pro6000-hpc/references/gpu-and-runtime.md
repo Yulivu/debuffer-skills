@@ -1,23 +1,14 @@
 # GPU And Runtime Rules
 
-## Timed Allowed GPUs
+## Allowed GPUs
 
-All times use Perth time (`Australia/Perth`, UTC+8, no daylight saving).
+Only GPU0 and GPU1 are permitted. GPU2 and GPU3 are forbidden at all times.
 
-| Time | Allowed GPUs |
-|---|---|
-| 07:00 through next-day 01:00 | GPU0 and GPU1 only |
-| 01:00 through 06:59 | GPU0-GPU3 from remaining capacity |
+GPU0 and GPU1 remain shared. Do not use memory or utilization already needed by
+another task, and do not leave dummy allocations, idle notebooks, empty loops,
+or reserving processes on either GPU.
 
-GPU2/3 work must stop by 06:50 and be fully released before 07:00.
-
-All GPUs are shared during their windows. Do not use memory or utilization
-already needed by another task, and do not leave dummy allocations, idle
-notebooks, empty loops, or reserving processes on any GPU.
-
-For GPU2/3 or overnight work, read `night-gpu-window.md` and use
-`scripts/run_night_gpu.sh`. Use `scripts/check_gpu_capacity.sh` before any
-launch.
+Use `scripts/check_gpu_capacity.sh` before any launch.
 
 Inspect:
 

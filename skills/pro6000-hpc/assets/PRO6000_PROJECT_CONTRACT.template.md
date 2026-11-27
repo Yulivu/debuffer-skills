@@ -6,7 +6,7 @@ Local revision:
 Project data root:
 Shared dataset IDs and revisions:
 Shared model IDs and revisions:
-Allowed GPU, UUID, and Perth time window:
+Allowed GPU and UUID:
 Environment lock:
 
 Smoke run:

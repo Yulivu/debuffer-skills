@@ -6,7 +6,7 @@ Over 500 lines: 0
 
 ## Largest Skills
 
-- `pro6000-hpc`: 191 lines
+- `pro6000-hpc`: 186 lines
 - `research-repo-architect`: 119 lines
 - `paper-workspace`: 66 lines
 - `research-pipeline`: 66 lines

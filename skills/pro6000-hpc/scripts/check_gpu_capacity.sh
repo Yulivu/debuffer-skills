@@ -19,6 +19,13 @@ if ! [[ "$gpus" =~ ^[0-9]+(,[0-9]+)*$ ]]; then
   echo "invalid GPU list: $gpus" >&2
   exit 2
 fi
+case "$gpus" in
+  0|1|0,1|1,0) ;;
+  *)
+    echo "only GPU0 and GPU1 are permitted" >&2
+    exit 2
+    ;;
+esac
 if (( margin < 10 || margin > 15 )); then
   echo "PRO6000_GPU_HEADROOM_PCT must be between 10 and 15" >&2
   exit 2

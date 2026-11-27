@@ -19,15 +19,6 @@ nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory \
   --format=csv
 ```
 
-Check the Perth GPU window before selecting GPU2/3:
-
-```bash
-TZ=Australia/Perth date "+%F %T %Z"
-```
-
-Read `night-gpu-window.md` and use `scripts/run_night_gpu.sh` for GPU2/3 work.
-GPU2/3 must be released before 07:00 Perth time.
-
 Verify canonical workspace paths:
 
 ```bash
