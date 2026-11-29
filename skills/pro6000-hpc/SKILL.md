@@ -107,8 +107,10 @@ datasets, models, caches, or checkpoints.
 - Keep project environments, logs, cache, checkpoints, processed data, and run
   outputs in `PROJECT_DATA`.
 - Shared downloadable datasets belong under `DATASETS/<dataset-id>/<revision>`.
-- Shared public models belong under `MODELS/<model-id>/<revision>`.
-- Treat published dataset and model versions as immutable and read-only.
+- Shared reusable models belong under `MODELS/<model-id>/<revision>`.
+- `DATASETS` and `MODELS` are shared writable namespaces, not read-only roots.
+- Add new dataset/model versions without overwriting another user's existing
+  version unless the owner explicitly approves a replacement.
 - Legacy paths such as `/data/yuli/raw_data`, `/data/yuli/weights`,
   `/data/yuli/cvpr2`, and `/data/yuli/TierRank` are compatibility symlinks.
   Read them only when needed; do not use them for new writes or new manifests.
@@ -124,7 +126,6 @@ datasets, models, caches, or checkpoints.
 
 Read `references/gpu-and-runtime.md` before launching compute.
 
-- GPU2 and GPU3 are forbidden at all times.
 - GPU0 and GPU1 may be used only from spare capacity.
 - Resolve GPUs by UUID and check current memory, utilization, and processes.
 - Leave at least 10-15% memory headroom for tasks already on a shared GPU.
@@ -178,7 +179,7 @@ Record:
 - canonical code path and local revision when available;
 - project data path;
 - shared dataset IDs, revisions, manifests, and checksums;
-- shared model IDs, revisions, manifests, and read-only paths;
+- shared model IDs, revisions, manifests, and resolved paths;
 - allowed GPU and UUID;
 - environment lock;
 - smoke, formal run, logs, and result transfer.

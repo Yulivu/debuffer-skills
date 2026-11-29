@@ -16,6 +16,19 @@ DATASETS        /data/yuli/datasets
 MODELS          /data/yuli/models
 ```
 
+Verified shared-root permissions:
+
+```text
+/data/yuli/datasets  drwxrwsr-x  wml:data
+/data/yuli/models    drwxrwsr-x  wml:data
+```
+
+The setgid bit is enabled, the `data` group has read/write/execute permission,
+and the shared `wml` account is a member of `data`. A write probe by `wml`
+succeeded in both roots. These roots are **shared writable namespaces**.
+The versioning rules below are collaboration rules, not filesystem-enforced
+read-only permissions.
+
 `$HOME` is the `wml` account home. The code root uses uppercase `Yuli`.
 Do not create project code under `$HOME/yuli`.
 
@@ -78,8 +91,8 @@ any IPAD job has an active working directory or data path there.
 - Download or repair in project-local staging, for example
   `PROJECT_DATA/cache/downloads/datasets/<dataset-id>/`.
 - Publish by same-filesystem rename/copy only after size and checksum checks.
-- Treat a published version as immutable. Add a new revision instead of
-  modifying it in place.
+- Add a new revision instead of overwriting an existing shared dataset in
+  place unless its owner explicitly approves replacement.
 - Keep derived features and run outputs in `PROJECT_DATA`, not `DATASETS`.
 - `/data/yuli/raw_data` is a legacy compatibility alias. Do not use it for new
   writes or manifests.
@@ -95,7 +108,8 @@ any IPAD job has an active working directory or data path there.
 - Stage downloads under `PROJECT_DATA/cache/downloads/models/<model-id>/`.
 - Verify file count, byte size, checksums, and expected model files before
   publishing.
-- Treat a published model version as immutable and read-only for experiments.
+- Add a new model revision instead of overwriting another user's existing
+  version unless its owner explicitly approves replacement.
 - Do not place project checkpoints, private data, credentials, mutable Hugging
   Face caches, or temporary downloads in `MODELS`.
 - `/data/yuli/weights` is a legacy compatibility alias. Do not use it for new

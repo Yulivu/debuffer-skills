@@ -2,7 +2,7 @@
 
 ## Allowed GPUs
 
-Only GPU0 and GPU1 are permitted. GPU2 and GPU3 are forbidden at all times.
+Only GPU0 and GPU1 are permitted.
 
 GPU0 and GPU1 remain shared. Do not use memory or utilization already needed by
 another task, and do not leave dummy allocations, idle notebooks, empty loops,

@@ -28,6 +28,7 @@ def test_pro6000_core_paths_and_constraints() -> None:
     assert "/data/yuli/projects/<project>" in text
     assert "/data/yuli/datasets" in text
     assert "/data/yuli/models" in text
+    assert "shared writable namespaces" in text
     assert "PROJECTS.yaml" in text
     assert "WORKSPACE_MIGRATION.md" in text
     assert "TPAMI_IPAD" in text
@@ -43,6 +44,10 @@ def test_pro6000_core_paths_and_constraints() -> None:
     assert "/data/yuli/weights" in storage
     assert "/data/yuli/raw_data" in storage
     assert "compatibility alias" in storage
+    assert "shared writable namespaces" in storage
+    assert "wml:data" in storage
+    assert "A write probe by `wml`" in storage
+    assert "not filesystem-enforced" in storage
     assert "do not use them for new" in text
     assert "$HOME/Yuli/PROJECTS.yaml" in runbook
     assert 'readlink -f "$CODE_ROOT"' in runbook
@@ -50,13 +55,15 @@ def test_pro6000_core_paths_and_constraints() -> None:
     assert "git pull --ff-only" not in runbook
     assert "$HOME/yuli/<project>" not in text
     assert "uppercase `Yuli`" in text
-    assert "GPU2 and GPU3 are forbidden at all times" in text
     assert "GPU0 and GPU1 may be used only from spare capacity" in text
+    assert "GPU2" not in text
+    assert "GPU3" not in text
     assert "scripts/check_gpu_capacity.sh" in text
     assert "run_night_gpu.sh" not in text
     assert "night-gpu-window.md" not in text
     assert "Only GPU0 and GPU1 are permitted" in gpu_runtime
-    assert "GPU2 and GPU3 are forbidden at all times" in gpu_runtime
+    assert "GPU2" not in gpu_runtime
+    assert "GPU3" not in gpu_runtime
     assert "Australia/Perth" not in text
     assert "Australia/Perth" not in gpu_runtime
     assert "Australia/Perth" not in runbook
