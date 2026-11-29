@@ -33,7 +33,6 @@ def test_pro6000_core_paths_and_constraints() -> None:
     assert "WORKSPACE_MIGRATION.md" in text
     assert "TPAMI_IPAD" in text
     assert "/data/yuli/raw_data" in text
-    assert "/data/yuli/weights" in text
     assert "compatibility" in text
     assert "Do not assume Pro6000 is connected to GitHub" in text
 
@@ -41,7 +40,8 @@ def test_pro6000_core_paths_and_constraints() -> None:
     assert "SHARED_WEIGHTS" not in text
     assert "/data/yuli/datasets/<dataset-id>/<revision>/" in storage
     assert "/data/yuli/models/<model-id>/<revision>/" in storage
-    assert "/data/yuli/weights" in storage
+    assert "/data/yuli/weights" not in text
+    assert "/data/yuli/weights" not in storage
     assert "/data/yuli/raw_data" in storage
     assert "compatibility alias" in storage
     assert "shared writable namespaces" in storage

@@ -111,8 +111,8 @@ datasets, models, caches, or checkpoints.
 - `DATASETS` and `MODELS` are shared writable namespaces, not read-only roots.
 - Add new dataset/model versions without overwriting another user's existing
   version unless the owner explicitly approves a replacement.
-- Legacy paths such as `/data/yuli/raw_data`, `/data/yuli/weights`,
-  `/data/yuli/cvpr2`, and `/data/yuli/TierRank` are compatibility symlinks.
+- Legacy paths such as `/data/yuli/raw_data`, `/data/yuli/cvpr2`, and
+  `/data/yuli/TierRank` are compatibility symlinks.
   Read them only when needed; do not use them for new writes or new manifests.
 - `TPAMI_IPAD` is currently exposed as
   `/data/yuli/projects/TPAMI_IPAD -> ipad_tpami` because IPAD jobs are active.

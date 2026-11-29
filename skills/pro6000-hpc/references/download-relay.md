@@ -61,8 +61,8 @@ Do not combine fixed `--range` with unbounded `--continue-at`.
 Use `rsync` with a private known-hosts file and explicit completion markers.
 Record logs and verify target file count/size/checksum manifest.
 
-Do not publish new artifacts into the legacy `/data/yuli/raw_data` or
-`/data/yuli/weights` compatibility paths.
+Do not publish new artifacts into the legacy `/data/yuli/raw_data`
+compatibility path.
 
 ## Cleanup
 

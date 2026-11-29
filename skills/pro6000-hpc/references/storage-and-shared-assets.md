@@ -112,8 +112,6 @@ any IPAD job has an active working directory or data path there.
   version unless its owner explicitly approves replacement.
 - Do not place project checkpoints, private data, credentials, mutable Hugging
   Face caches, or temporary downloads in `MODELS`.
-- `/data/yuli/weights` is a legacy compatibility alias. Do not use it for new
-  writes.
 
 ## Legacy Compatibility Paths
 
@@ -122,7 +120,6 @@ These may remain during the transition:
 ```text
 /data/yuli/cvpr2     -> projects/CVPR_TIMBRE
 /data/yuli/TierRank  -> projects/WWW_TierRank
-/data/yuli/weights   -> models
 /data/yuli/raw_data  -> datasets/ACL_SeaHaze
 ```
 
